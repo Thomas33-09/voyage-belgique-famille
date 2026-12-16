@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173d39">
+<title>Notre escapade en Belgique | Décembre 2026</title>
+<style>
+:root{
+  --green:#173d39;--green2:#285c52;--cream:#f7f4ec;
+  --gold:#d8aa62;--ink:#24312e;--muted:#697873;
+  --white:#fff;--line:#e6e1d6;--red:#a84e40;
+  --shadow:0 12px 35px #183c3510;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55}
+button,input,textarea,select{font:inherit}
+button,a{cursor:pointer}
+a{color:var(--green2)}
+header{background:var(--green);color:white;padding:34px 22px 24px}
+.top{max-width:1120px;margin:auto}
+.eyebrow{text-transform:uppercase;letter-spacing:2px;color:#e8c98f;font-size:.75rem;font-weight:700}
+h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(2.2rem,6vw,4.2rem);line-height:1.05;margin:12px 0}
+header p{max-width:680px;color:#e2ebe6}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.pill{border:1px solid #ffffff55;border-radius:30px;padding:7px 12px;font-size:.85rem}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.navinner{max-width:1120px;margin:auto;display:flex;gap:4px;padding:8px 12px;white-space:nowrap}
+nav button{border:0;background:transparent;color:var(--muted);padding:10px 13px;border-radius:9px;font-weight:650}
+nav button.active,nav button:hover{background:#eaf0eb;color:var(--green)}
+main{max-width:1120px;margin:28px auto;padding:0 18px 70px}
+section.page{display:none}
+section.page.active{display:block}
+h2{font:500 clamp(1.8rem,4vw,2.6rem) Georgia,serif;color:var(--green);margin:0 0 8px}
+h3{color:var(--green);margin:0 0 7px}
+.lead{color:var(--muted);max-width:760px;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:var(--shadow);grid-column:span 6}
+.card.third{grid-column:span 4}
+.card.full{grid-column:1/-1}
+.card p{margin:7px 0;color:#52615c}
+.hero-card{background:var(--green);color:white;border-radius:18px;padding:24px}
+.hero-card h2,.hero-card h3{color:white}
+.hero-card p{color:#e1e9e4}
+.stat{font:500 2rem Georgia,serif;color:var(--gold)}
+.small{font-size:.87rem;color:var(--muted)}
+.tag{display:inline-block;background:#edf2ed;color:var(--green2);border-radius:20px;padding:4px 9px;font-size:.78rem;margin:3px 3px 3px 0}
+.notice{border-left:4px solid var(--gold);background:#fff8e9;padding:13px 15px;border-radius:8px;margin:15px 0}
+.warning{border-left-color:var(--red);background:#fff2ef}
+.item{padding:14px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item strong{color:var(--green)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{display:inline-block;background:var(--green);color:white;border:0;border-radius:9px;padding:9px 13px;text-decoration:none;font-weight:650}
+.btn.secondary{background:#edf2ed;color:var(--green)}
+.btn.gold{background:var(--gold);color:#2c3028}
+.btn.danger{background:#f8e9e6;color:#913e33}
+.day{border-left:3px solid var(--gold);padding:0 0 18px 18px;margin-left:7px;position:relative}
+.day:before{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:var(--green2);left:-7px;top:5px}
+.day h3{margin-bottom:3px}
+.daytime{font-size:.8rem;color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:1px}
+ul.clean{padding-left:19px;margin:8px 0}
+li{margin:5px 0}
+input,textarea,select{width:100%;padding:10px;border:1px solid #d8ded8;border-radius:8px;background:white;color:var(--ink)}
+label{display:block;font-weight:650;font-size:.9rem;margin:10px 0 5px}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+th{color:var(--green);background:#f5f7f3}
+.tablewrap{overflow-x:auto}
+.check{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid var(--line)}
+.check input{width:auto;margin-top:5px}
+.maplink{font-weight:700}
+footer{background:var(--green);color:#e4ece7;text-align:center;padding:24px;font-size:.85rem}
+footer a{color:#f0d39f}
+@media(max-width:720px){
+ .card,.card.third{grid-column:1/-1}
+ main{padding-left:13px;padding-right:13px}
+ header{padding:28px 17px}
+ .formrow{grid-template-columns:1fr}
+ table{font-size:.82rem}
+}
+@media print{
+ nav,.actions,.btn,footer{display:none!important}
+ section.page{display:block!important;page-break-inside:avoid}
+ body{background:white}
+ .card{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="eyebrow">Carnet de voyage familial · Hiver 2026</div>
+  <h1>Une escapade<br>en Belgique</h1>
+  <p>Des lumières de Bruxelles aux canaux de Bruges, en passant par la mer du Nord et les ruelles de Gand. Un voyage à partager en famille.</p>
+  <div class="meta">
+   <span class="pill">26 décembre 2026 – 1er janvier 2027</span>
+   <span class="pill">12 voyageurs</span>
+   <span class="pill">2 véhicules</span>
+   <span class="pill">7 jours · 6 nuits</span>
+  </div>
+ </div>
+</header>
+
+<nav>
+ <div class="navinner">
+  <button class="active" data-page="accueil">Accueil</button>
+  <button data-page="programme">Programme</button>
+  <button data-page="villes">Les villes</button>
+  <button data-page="adresses">Bonnes adresses</button>
+  <button data-page="pratique">Infos pratiques</button>
+  <button data-page="budget">Budget</button>
+  <button data-page="checklist">À préparer</button>
+ </div>
+</nav>
+
+<main>
+<section class="page active" id="accueil">
+ <div class="grid">
+  <div class="hero-card" style="grid-column:span 8">
+   <div class="eyebrow">Notre voyage en famille</div>
+   <h2>Sept jours de découvertes et de moments ensemble</h2>
+   <p>Une base à Bruxelles, puis quelques jours à Ostende pour rayonner vers Gand et Bruges. Un programme équilibré entre patrimoine, balades, gourmandises et fêtes de fin d'année.</p>
+   <div class="actions">
+    <button class="btn gold" onclick="showPage('programme')">Voir le programme</button>
+    <a class="btn secondary" href="https://www.google.com/maps/dir/Bruxelles/Ostende/Gand/Bruges/" target="_blank" rel="noopener">Ouvrir l'itinéraire général ↗</a>
+   </div>
+  </div>
+  <div class="card" style="grid-column:span 4">
+   <h3>Le groupe</h3>
+   <div class="stat">12</div>
+   <p>8 adultes et 4 enfants : 5, 7, 10 et 13 ans.</p>
+   <p><strong>Transport :</strong> un van 9 places et une voiture.</p>
+   <p><strong>Rythme :</strong> visites en famille, pauses et marche adaptée.</p>
+  </div>
+  <div class="card third">
+   <h3>Notre base à Bruxelles</h3>
+   <p>Accueil réparti entre un hébergement chez des proches pour 8 personnes et une location périphérique pour 4.</p>
+   <span class="tag">26–28 décembre</span>
+  </div>
+  <div class="card third">
+   <h3>Notre base à Ostende</h3>
+   <p>Location au 30 Ieperstraat, 8400 Oostende. Accès à partir de 16h le lundi 28 décembre.</p>
+   <span class="tag">28 décembre – 1er janvier</span>
+  </div>
+  <div class="card third">
+   <h3>Le fil conducteur</h3>
+   <p>Bruxelles, Ostende, Gand, Bruges. Anvers et Liège restent dans notre carnet d'idées pour une autre escapade.</p>
+   <span class="tag">Patrimoine & gourmandises</span>
+  </div>
+  <div class="card full">
+   <h3>Les temps forts</h3>
+   <div class="grid">
+    <div class="item" style="grid-column:span 3"><strong>Bruxelles</strong><p>Atomium, Grand-Place et Plaisirs d'hiver.</p></div>
+    <div class="item" style="grid-column:span 3"><strong>Ostende</strong><p>Promenade maritime, Mercator et Amandine.</p></div>
+    <div class="item" style="grid-column:span 3"><strong>Gand</strong><p>Château des Comtes, quais et Winterfeesten.</p></div>
+    <div class="item" style="grid-column:span 3"><strong>Bruges</strong><p>Beffroi, canaux et Winter Glow.</p></div>
+   </div>
+  </div>
+  <div class="card full">
+   <h3>À retenir avant le départ</h3>
+   <div class="notice warning"><strong>Horaires et tarifs :</strong> les informations de fêtes de fin d'année peuvent changer. Vérifier les ouvertures, les réservations et les conditions de stationnement directement auprès des établissements avant chaque visite.</div>
+   <p class="small">Ce site est un carnet de préparation. Les liens cartographiques ouvrent des recherches d'itinéraires ; les temps de trajet sont indicatifs et dépendent du trafic et des conditions météo.</p>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="programme">
+ <h2>Le programme jour par jour</h2>
+ <p class="lead">Un rythme volontairement souple pour profiter des villes sans épuiser le groupe.</p>
+
+ <div class="card full">
+  <div class="day">
+   <div class="daytime">Samedi 26 décembre · Bruxelles</div>
+   <h3>Arrivées et installation</h3>
+   <p>Arrivées échelonnées, accueil dans les deux hébergements, installation et repas simple. Pas de visite collective prévue.</p>
+   <span class="tag">Journée libre</span>
+  </div>
+  <div class="day">
+   <div class="daytime">Dimanche 27 décembre · Bruxelles</div>
+   <h3>Atomium et cœur historique</h3>
+   <ul class="clean">
+    <li><strong>Matin :</strong> visite de l'Atomium. Réserver les billets et vérifier les horaires de vacances.</li>
+    <li><strong>Après-midi :</strong> Grand-Place, Galeries Royales Saint-Hubert, Manneken Pis, Mont des Arts et Plaisirs d'hiver.</li>
+    <li><strong>Options :</strong> atelier chocolat selon l'âge minimum, ou spectacle à La Monnaie si programmation et places adaptées.</li>
+   </ul>
+   <a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/Atomium/Grand-Place,+Bruxelles/Galeries+Royales+Saint-Hubert/Manneken+Pis/Mont+des+Arts/">Carte de la balade bruxelloise ↗</a>
+  </div>
+  <div class="day">
+   <div class="daytime">Lundi 28 décembre · Bruxelles → Ostende</div>
+   <h3>Transfert et première découverte de la côte</h3>
+   <ul class="clean">
+    <li>Départ après le petit-déjeuner. Route directe vers Ostende : prévoir environ 1h30 à 2h selon circulation et pauses.</li>
+    <li>Arrivée estimée vers 10h30–11h. Prévoir impérativement une solution pour les bagages avant l'accès au logement à 16h.</li>
+    <li>Option douce : promenade sur la digue et découverte du centre d'Ostende.</li>
+    <li>Alternative : quartier Belle Époque et plage de De Haan si la météo est favorable.</li>
+    <li>Fort Napoléon uniquement si la logistique des bagages et le temps le permettent.</li>
+    <li>À partir de 16h : installation. Deux adultes peuvent faire les courses pour le groupe.</li>
+   </ul>
+   <div class="notice warning">Ne pas partir visiter avec les bagages dans les véhicules sans avoir vérifié leur stationnement sécurisé. Confirmer avec l'hôte la possibilité de les déposer plus tôt.</div>
+   <a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/Bruxelles/Oostende/">Itinéraire Bruxelles – Ostende ↗</a>
+  </div>
+  <div class="day">
+   <div class="daytime">Mardi 29 décembre · Gand</div>
+   <h3>Château, quais et ambiance de fête</h3>
+   <ul class="clean">
+    <li>Départ d'Ostende ; prévoir environ 1h à 1h15 de route.</li>
+    <li>Graslei et Korenlei, pont Saint-Michel et centre historique.</li>
+    <li>Château des Comtes (Gravensteen), quartier Patershol et ruelle aux graffitis.</li>
+    <li>Pause gourmande : cuberdons et spécialités locales.</li>
+    <li>Balade en bateau si les départs et la météo le permettent.</li>
+    <li>Profiter des Winterfeesten, selon horaires du jour.</li>
+   </ul>
+   <p class="small">Stationnement conseillé : rechercher un P+R en périphérie et rejoindre le centre en transport public.</p>
+   <a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/Oostende/Graslei,+Gent/Gravensteen,+Gent/Patershol,+Gent/">Carte de la journée à Gand ↗</a>
+  </div>
+  <div class="day">
+   <div class="daytime">Mercredi 30 décembre · Bruges</div>
+   <h3>La ville des canaux et des lumières</h3>
+   <ul class="clean">
+    <li>Route Ostende–Bruges : environ 30 à 40 minutes selon trafic.</li>
+    <li>Si confirmé : concert de carillon au Markt, annoncé certains mercredis de 11h à 12h.</li>
+    <li>Markt et Beffroi, place du Burg et basilique du Saint-Sang.</li>
+    <li>Canaux, Rozenhoedkaai, église Notre-Dame et cathédrale Saint-Sauveur.</li>
+    <li>Béguinage et Minnewater selon énergie du groupe.</li>
+    <li>Marchés de Noël et parcours Winter Glow.</li>
+   </ul>
+   <p class="small">P+R recommandé. Pour le beffroi, tenir compte des escaliers et de la capacité d'accueil.</p>
+   <a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/Oostende/Markt,+Brugge/Burg,+Brugge/Rozenhoedkaai,+Brugge/Begijnhof,+Brugge/Minnewater,+Brugge/">Carte de la journée à Bruges ↗</a>
+  </div>
+  <div class="day">
+   <div class="daytime">Jeudi 31 décembre · Ostende</div>
+   <h3>Patrimoine maritime et réveillon</h3>
+   <ul class="clean">
+    <li>Matinée : visite du Mercator et du navire Amandine, sous réserve des horaires spéciaux du 31 décembre.</li>
+    <li>Déjeuner et temps libre en bord de mer.</li>
+    <li>Option De Haan si météo, énergie et horaires le permettent.</li>
+    <li>Dîner de réveillon partagé à organiser et réserver à l'avance.</li>
+    <li>Feu d'artifice d'Ostende annoncé à 23h59 dans les informations consultées précédemment : vérifier la confirmation officielle, le lieu et les consignes d'accès.</li>
+   </ul>
+   <div class="notice warning">Les bateaux comportent des escaliers raides, des échelles et des passages étroits. À évaluer pour les personnes ayant des difficultés de mobilité et les jeunes enfants.</div>
+   <a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/Ieperstraat+30,+Oostende/Mercator,+Oostende/">Carte du centre d'Ostende ↗</a>
+  </div>
+  <div class="day">
+   <div class="daytime">Vendredi 1er janvier · Départs</div>
+   <h3>Retour vers la France</h3>
+   <p>Petit-déjeuner, rangement et départ du logement avant 11h. Répartition des voyageurs vers Bordeaux, Peyssies, Boussens et Loubières. Pas de visite prévue.</p>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="villes">
+ <h2>Nos villes et nos découvertes</h2>
+ <p class="lead">Les étapes prévues et les idées conservées dans le carnet pour une prochaine visite.</p>
+ <div class="grid">
+  <div class="card">
+   <h3>Bruxelles</h3>
+   <p>Capitale animée, patrimoine, galeries couvertes et gourmandises.</p>
+   <ul class="clean">
+    <li>Atomium et parc du Heysel</li><li>Grand-Place et Galeries Royales</li>
+    <li>Manneken Pis et Jeanneke Pis</li><li>Mont des Arts et quartier royal</li>
+    <li>Palais royal, Coudenberg et Cinquantenaire</li>
+    <li>Musées du chocolat, de la bière et de la frite selon envies</li>
+   </ul>
+   <a class="btn secondary" href="https://www.google.com/maps/search/visites+touristiques+Bruxelles/" target="_blank" rel="noopener">Explorer Bruxelles ↗</a>
+  </div>
+  <div class="card">
+   <h3>Ostende</h3>
+   <p>Notre base maritime, entre promenade, musées et atmosphère de station balnéaire.</p>
+   <ul class="clean">
+    <li>Mercator et navire Amandine</li><li>Maison James Ensor</li>
+    <li>Fort Napoléon</li><li>Mu.ZEE et art belge</li>
+    <li>Promenade, plage et street art</li><li>Parcs et églises du centre</li>
+   </ul>
+   <a class="btn secondary" href="https://www.google.com/maps/search/visites+touristiques+Oostende/" target="_blank" rel="noopener">Explorer Ostende ↗</a>
+  </div>
+  <div class="card">
+   <h3>Gand</h3>
+   <p>Une ville vivante, médiévale et créative.</p>
+   <ul class="clean">
+    <li>Gravensteen, château des Comtes</li><li>Graslei et Korenlei</li>
+    <li>Patershol et Maison d'Alijn</li><li>Cathédrale Saint-Bavon</li>
+    <li>Beffroi et église Saint-Nicolas</li><li>Street art et promenade en bateau</li>
+   </ul>
+   <a class="btn secondary" href="https://www.google.com/maps/search/visites+touristiques+Gent/" target="_blank" rel="noopener">Explorer Gand ↗</a>
+  </div>
+  <div class="card">
+   <h3>Bruges</h3>
+   <p>Canaux, places historiques, façades et ambiance de Noël.</p>
+   <ul class="clean">
+    <li>Markt et Beffroi</li><li>Burg et basilique du Saint-Sang</li>
+    <li>Rozenhoedkaai et canaux</li><li>Béguinage et Minnewater</li>
+    <li>Église Notre-Dame et Saint-Sauveur</li><li>Brasserie De Halve Maan</li>
+   </ul>
+   <a class="btn secondary" href="https://www.google.com/maps/search/visites+touristiques+Brugge/" target="_blank" rel="noopener">Explorer Bruges ↗</a>
+  </div>
+  <div class="card">
+   <h3>Anvers · idées pour une prochaine fois</h3>
+   <ul class="clean">
+    <li>Quartier Eilandje et quais de l'Escaut</li><li>Het Steen et Grote Markt</li>
+    <li>Cathédrale Notre-Dame</li><li>Vlaeykensgang</li>
+    <li>Chocolate Nation, Meir et gare centrale</li>
+   </ul>
+   <a class="btn secondary" href="https://www.google.com/maps/search/visites+touristiques+Antwerpen/" target="_blank" rel="noopener">Explorer Anvers ↗</a>
+  </div>
+  <div class="card">
+   <h3>Liège · idées pour une prochaine fois</h3>
+   <ul class="clean">
+    <li>Montagne de Bueren et citadelle</li><li>Grand Curtius et palais des Princes-Évêques</li>
+    <li>Archéoforum et cathédrale Saint-Paul</li>
+    <li>La Batte, Cité Miroir et parc de la Boverie</li>
+    <li>Gare des Guillemins</li>
+   </ul>
+   <a class="btn secondary" href="https://www.google.com/maps/search/visites+touristiques+Liège/" target="_blank" rel="noopener">Explorer Liège ↗</a>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="adresses">
+ <h2>Les bonnes adresses</h2>
+ <p class="lead">Cafés historiques, brasseries et lieux gourmands repérés pendant la préparation. Pour un groupe de 12, appeler ou réserver avant de se déplacer.</p>
+ <div class="notice">Les établissements ci-dessous sont des pistes de visite et de restauration, pas des réservations confirmées. Vérifier les horaires de fin d'année, les menus, les prix et la capacité d'accueil.</div>
+ <div class="grid">
+  <div class="card">
+   <h3>Bruxelles</h3>
+   <div class="item"><strong>Le Cirio</strong><p>Rue de la Bourse 18. Brasserie historique ouverte en 1886, décor Belle Époque. À découvrir pour son atmosphère et son « half en half ».</p><a href="https://www.google.com/maps/search/?api=1&query=Le+Cirio+Bruxelles" target="_blank" rel="noopener">Localiser ↗</a></div>
+   <div class="item"><strong>La Fleur en Papier Doré</strong><p>Rue des Alexiens 55. Estaminet historique associé aux artistes et surréalistes. Plutôt café et petite restauration.</p><a href="https://www.google.com/maps/search/?api=1&query=La+Fleur+en+Papier+Doré+Bruxelles" target="_blank" rel="noopener">Localiser ↗</a></div>
+   <div class="item"><strong>Poechenellekelder</strong><p>Rue du Chêne 5. Café insolite face au Manneken Pis, décor de marionnettes et ambiance bruxelloise.</p><a href="https://www.google.com/maps/search/?api=1&query=Poechenellekelder+Bruxelles" target="_blank" rel="noopener">Localiser ↗</a></div>
+   <div class="item"><strong>Neuhaus – Galeries de la Reine</strong><p>Galeries Royales Saint-Hubert. Maison de chocolat belge historique, idéale pour une pause pralines.</p><a href="https://www.google.com/maps/search/?api=1&query=Neuhaus+Galeries+de+la+Reine" target="_blank" rel="noopener">Localiser ↗</a></div>
+   <div class="item"><strong>À la Mort Subite</strong><p>Rue Montagne aux Herbes Potagères 7. Café emblématique pour découvrir l'univers des bières lambic et gueuze. Vérifier les jours d'ouverture.</p><a href="https://www.google.com/maps/search/?api=1&query=À+la+Mort+Subite+Bruxelles" target="_blank" rel="noopener">Localiser ↗</a></div>
+   <div class="item"><strong>In 't Spinnekopke</strong><p>Place du Jardin aux Fleurs. Estaminet traditionnel et cuisine belge. Vérifier l'adresse et les disponibilités avant réservation.</p><a href="https://www.google.com/maps/search/?api=1&query=In+t+Spinnekopke+Bruxelles" target="_blank" rel="noopener">Localiser ↗</a></div>
+  </div>
+  <div class="card">
+   <h3>Bruges</h3>
+   <div class="item"><strong>Café Vlissinghe</strong><p>Blekersstraat 2. Café historique cité depuis 1515, avec un intérieur ancien. Une halte patrimoniale autant que gourmande.</p><a href="https://www.google.com/maps/search/?api=1&query=Café+Vlissinghe+Brugge" target="_blank" rel="noopener">Localiser ↗</a></div>
+   <div class="item"><strong>De Halve Maan</strong><p>Walplein 26. Brasserie familiale et visite de la brasserie. Escaliers nombreux et raides ; évaluer l'accessibilité du groupe. Tarif à vérifier.</p><a href="https://www.google.com/maps/search/?api=1&query=De+Halve+Maan+Brugge" target="_blank" rel="noopener">Localiser ↗</a></div>
+   <div class="item"><strong>Bourgogne des Flandres</strong><p>Wollestraat 26. Brasserie et expérience autour de la bière, au bord des canaux.</p><a href="https://www.google.com/maps/search/?api=1&query=Bourgogne+des+Flandres+Brugge" target="_blank" rel="noopener">Localiser ↗</a></div>
+   <div class="item"><strong>L'Estaminet</strong><p>Adresse à confirmer. Piste de pub traditionnel au décor authentique.</p><a href="https://www.google.com/maps/search/?api=1&query=L+Estaminet+Brugge" target="_blank" rel="noopener">Localiser ↗</a></div>
+  </div>
+  <div class="card">
+   <h3>Gand</h3>
+   <div class="item"><strong>Café Den Turk</strong><p>Botermarkt 3. Café brun traditionnel, parfois présenté comme le plus ancien de Gand ; l'origine médiévale est une tradition à prendre comme telle.</p><a href="https://www.google.com/maps/search/?api=1&query=Café+Den+Turk+Gent" target="_blank" rel="noopener">Localiser ↗</a></div>
+   <div class="item"><strong>Pakhuis</strong><p>Schuurkenstraat 4. Restaurant dans un ancien entrepôt au décor spectaculaire. À réserver pour 12.</p><a href="https://www.google.com/maps/search/?api=1&query=Pakhuis+Gent" target="_blank" rel="noopener">Localiser ↗</a></div>
+   <div class="item"><strong>Mokabon</strong><p>Donkersteeg 35. Café et torréfacteur de longue date, pour une pause café.</p><a href="https://www.google.com/maps/search/?api=1&query=Mokabon+Gent" target="_blank" rel="noopener">Localiser ↗</a></div>
+   <div class="item"><strong>Du Progrès</strong><p>Korenmarkt 10. Brasserie traditionnelle au cœur de Gand, cuisine belge.</p><a href="https://www.google.com/maps/search/?api=1&query=Du+Progrès+Gent" target="_blank" rel="noopener">Localiser ↗</a></div>
+  </div>
+  <div class="card">
+   <h3>Ostende</h3>
+   <div class="item"><strong>Brasserie du Parc</strong><p>Marie-Joséplein 3. Brasserie Art déco ouverte en 1928, décor restauré. Belle adresse pour l'ambiance.</p><a href="https://www.google.com/maps/search/?api=1&query=Brasserie+du+Parc+Oostende" target="_blank" rel="noopener">Localiser ↗</a></div>
+   <div class="item"><strong>Café Mosselhuis</strong><p>Nieuwstraat 14. Petite adresse traditionnelle orientée produits de la mer ; capacité à vérifier pour 12.</p><a href="https://www.google.com/maps/search/?api=1&query=Café+Mosselhuis+Oostende" target="_blank" rel="noopener">Localiser ↗</a></div>
+   <div class="item"><strong>Bistrot de la Mer</strong><p>Visserskaai 21. Cuisine de la mer et plats belges.</p><a href="https://www.google.com/maps/search/?api=1&query=Bistrot+de+la+Mer+Oostende" target="_blank" rel="noopener">Localiser ↗</a></div>
+   <div class="item"><strong>De Mangerie</strong><p>Albert I-promenade 10. Poissons et fruits de mer face à la mer.</p><a href="https://www.google.com/maps/search/?api=1&query=De+Mangerie+Oostende" target="_blank" rel="noopener">Localiser ↗</a></div>
+   <div class="item"><strong>Café De Pelikaan / Café Botteltje</strong><p>Deux pistes pour découvrir les cafés bruns et l'ambiance des pubs belges.</p><a href="https://www.google.com/maps/search/?api=1&query=Café+Botteltje+Oostende" target="_blank" rel="noopener">Localiser ↗</a></div>
+  </div>
+  <div class="card full">
+   <h3>À goûter en Belgique</h3>
+   <div class="grid">
+    <div class="item" style="grid-column:span 3"><strong>Carbonnade flamande</strong><p>Ragoût de bœuf mijoté à la bière.</p></div>
+    <div class="item" style="grid-column:span 3"><strong>Croquettes de crevettes</strong><p>Spécialité de la côte belge.</p></div>
+    <div class="item" style="grid-column:span 3"><strong>Waterzooi</strong><p>Plat mijoté traditionnel de Gand.</p></div>
+    <div class="item" style="grid-column:span 3"><strong>Cuberdons</strong><p>Confiserie emblématique gantoise.</p></div>
+    <div class="item" style="grid-column:span 3"><strong>Gaufres</strong><p>Bruxelloises ou liégeoises.</p></div>
+    <div class="item" style="grid-column:span 3"><strong>Frites belges</strong><p>À accompagner d'une sauce locale.</p></div>
+    <div class="item" style="grid-column:span 3"><strong>Spéculoos</strong><p>Biscuit aux épices.</p></div>
+    <div class="item" style="grid-column:span 3"><strong>Poissons de la mer du Nord</strong><p>Selon arrivages et saison.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="pratique">
+ <h2>Informations pratiques</h2>
+ <p class="lead">Les repères utiles pour organiser les journées et éviter les mauvaises surprises.</p>
+ <div class="grid">
+  <div class="card">
+   <h3>Hébergements</h3>
+   <p><strong>Bruxelles :</strong> 8 personnes hébergées chez des proches ; 4 personnes dans une location périphérique.</p>
+   <p><strong>Ostende :</strong> Ieperstraat 30, 8400 Oostende.</p>
+   <p>Arrivée possible lundi 28 décembre à partir de 16h. Départ vendredi 1er janvier avant 11h.</p>
+   <p><strong>À confirmer :</strong> dépôt anticipé des bagages, stationnement, literie, linge, clés et consignes de départ.</p>
+  </div>
+  <div class="card">
+   <h3>Véhicules et déplacements</h3>
+   <p>Un van 9 places et une voiture pour le groupe. Vérifier la répartition des passagers, sièges enfants, bagages et conducteurs.</p>
+   <p>Anticiper les zones de basses émissions (LEZ), règles de stationnement, parkings et éventuelles démarches d'enregistrement pour les véhicules.</p>
+   <p>Pour Gand et Bruges, privilégier les parkings relais lorsque cela convient à l'itinéraire.</p>
+  </div>
+  <div class="card">
+   <h3>Quelques horaires repérés</h3>
+   <ul class="clean">
+    <li><strong>Winterfeesten Gand :</strong> période annoncée du 3 décembre 2026 au 3 janvier 2027. Horaires susceptibles de varier selon les jours.</li>
+    <li><strong>Marchés de Noël Bruges :</strong> période annoncée du 20 novembre 2026 au 3 janvier 2027.</li>
+    <li><strong>Winter Glow Bruges :</strong> période annoncée du 20 novembre 2026 au 31 janvier 2027.</li>
+    <li><strong>Concert de carillon :</strong> séances annoncées certains mercredis, samedis et dimanches, notamment 11h–12h ; confirmer le 30 décembre.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Mercator et Amandine</h3>
+   <p>Les horaires habituels annoncés pendant certaines vacances scolaires et jours fériés sont à confirmer pour le 31 décembre. Fermetures signalées les 25 décembre et 1er janvier.</p>
+   <p>Un tarif combiné avait été repéré : 13 € adulte, 10 € de 6 à 14 ans, gratuit avant 6 ans. Estimation indicative pour votre groupe : 134 €.</p>
+   <p class="small">Cette estimation n'est pas un tarif garanti. Vérifier les tarifs en vigueur et les conditions d'accès aux bateaux.</p>
+  </div>
+  <div class="card">
+   <h3>James Ensor et Fort Napoléon</h3>
+   <p>La Maison James Ensor peut avoir des ouvertures particulières pendant les vacances scolaires, avec fermeture anticipée le 31 décembre. Réservation horaire conseillée.</p>
+   <p>Le Fort Napoléon peut proposer des horaires adaptés aux vacances scolaires. Vérifier l'ouverture du lundi 28 décembre et la dernière admission.</p>
+  </div>
+  <div class="card">
+   <h3>Accessibilité et rythme</h3>
+   <p>Prévoir des pauses régulières, chaussures adaptées, vêtements imperméables et gants pour les enfants.</p>
+   <p>Les bateaux historiques, beffrois et certains bâtiments anciens comportent escaliers, marches et passages étroits. Ne pas présumer qu'ils sont accessibles à tous.</p>
+   <p>Objectif de marche : adapter les journées aux envies et à l'énergie du groupe.</p>
+  </div>
+  <div class="card full">
+   <h3>Liens utiles pour les vérifications</h3>
+   <ul class="clean">
+    <li><a href="https://www.visit.brussels/" target="_blank" rel="noopener">Visit Brussels</a></li>
+    <li><a href="https://www.visitoostende.be/" target="_blank" rel="noopener">Visit Oostende</a></li>
+    <li><a href="https://visit.gent.be/" target="_blank" rel="noopener">Visit Gent</a></li>
+    <li><a href="https://www.visitbruges.be/" target="_blank" rel="noopener">Visit Bruges</a></li>
+    <li><a href="https://www.atomium.be/" target="_blank" rel="noopener">Atomium</a></li>
+    <li><a href="https://www.museums-oostende.be/" target="_blank" rel="noopener">Musées d'Ostende</a></li>
+    <li><a href="https://www.delijn.be/" target="_blank" rel="noopener">Transports De Lijn</a></li>
+    <li><a href="https://www.belgiantrain.be/" target="_blank" rel="noopener">SNCB – trains belges</a></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="budget">
+ <h2>Budget et dépenses</h2>
+ <p class="lead">Un petit outil pour noter les frais du voyage. Les données saisies sont enregistrées dans le navigateur de cet appareil uniquement.</p>
+ <div class="grid">
+  <div class="card">
+   <h3>Ajouter une dépense</h3>
+   <label for="expenseName">Dépense</label><input id="expenseName" placeholder="Ex. courses du lundi">
+   <div class="formrow">
+    <div><label for="expenseAmount">Montant (€)</label><input id="expenseAmount" type="number" min="0" step="0.01" placeholder="0.00"></div>
+    <div><label for="expenseWho">Payé par</label><input id="expenseWho" placeholder="Prénom"></div>
+   </div>
+   <label for="expenseCategory">Catégorie</label>
+   <select id="expenseCategory">
+    <option>Hébergement</option><option>Transport</option><option>Repas et courses</option><option>Visites</option><option>Parking</option><option>Autre</option>
+   </select>
+   <div class="actions"><button class="btn" onclick="addExpense()">Ajouter la dépense</button></div>
+  </div>
+  <div class="card">
+   <h3>Suivi des dépenses</h3>
+   <div class="stat" id="totalAmount">0,00 €</div>
+   <p>Total enregistré</p>
+   <p><strong>Par personne :</strong> <span id="perPerson">0,00 €</span> (division indicative par 12)</p>
+   <p class="small">Le budget prévisionnel global reste à compléter selon vos réservations et dépenses réelles.</p>
+   <button class="btn secondary" onclick="exportExpenses()">Exporter les dépenses (CSV)</button>
+  </div>
+  <div class="card full">
+   <h3>Journal des dépenses</h3>
+   <div class="tablewrap">
+    <table><thead><tr><th>Dépense</th><th>Catégorie</th><th>Payé par</th><th>Montant</th><th></th></tr></thead>
+    <tbody id="expenseRows"><tr><td colspan="5">Aucune dépense enregistrée.</td></tr></tbody></table>
+   </div>
+  </div>
+  <div class="card full">
+   <h3>Postes à budgéter</h3>
+   <div class="tablewrap">
+    <table><thead><tr><th>Poste</th><th>À estimer</th><th>À confirmer</th></tr></thead><tbody>
+     <tr><td>Hébergements</td><td>Bruxelles + Ostende</td><td>Solde et cautions</td></tr>
+     <tr><td>Carburant et péages</td><td>Deux véhicules</td><td>Trajets et stationnements</td></tr>
+     <tr><td>Repas et courses</td><td>12 personnes</td><td>Répartition des repas</td></tr>
+     <tr><td>Visites</td><td>Atomium, musées, monuments</td><td>Billets famille et créneaux</td></tr>
+     <tr><td>Réveillon</td><td>Dîner du 31 décembre</td><td>Menu et réservation</td></tr>
+    </tbody></table>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="checklist">
+ <h2>La préparation du voyage</h2>
+ <p class="lead">Cochez les tâches au fur et à mesure. Les coches sont conservées sur cet appareil.</p>
+ <div class="grid">
+  <div class="card">
+   <h3>Avant le départ</h3>
+   <div id="checks1"></div>
+  </div>
+  <div class="card">
+   <h3>À organiser pour le groupe</h3>
+   <div id="checks2"></div>
+  </div>
+  <div class="card full">
+   <h3>Notes partagées à recopier dans le groupe familial</h3>
+   <textarea id="familyNotes" rows="6" placeholder="Rendez-vous, répartition des voitures, menus, allergies à prendre en compte, informations utiles..."></textarea>
+   <p class="small">Ces notes sont sauvegardées dans ce navigateur uniquement. Pour les partager, utilisez le bouton ci-dessous.</p>
+   <div class="actions"><button class="btn" onclick="copyNotes()">Copier les notes</button><button class="btn secondary" onclick="window.print()">Imprimer le carnet</button></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <p>Notre escapade en Belgique · 26 décembre 2026 – 1er janvier 2027</p>
+ <p>Un carnet familial à compléter ensemble. Bon voyage !</p>
+</footer>
+
+<script>
+const pages=[...document.querySelectorAll("section.page")];
+function showPage(id){
+ pages.forEach(p=>p.classList.toggle("active",p.id===id));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+const expenseKey="belgique2026_expenses";
+let expenses=JSON.parse(localStorage.getItem(expenseKey)||"[]");
+function saveExpenses(){localStorage.setItem(expenseKey,JSON.stringify(expenses));renderExpenses();}
+function addExpense(){
+ const name=document.getElementById("expenseName").value.trim();
+ const amount=Number(document.getElementById("expenseAmount").value);
+ const who=document.getElementById("expenseWho").value.trim();
+ const category=document.getElementById("expenseCategory").value;
+ if(!name||!amount||amount<=0){alert("Indique une dépense et un montant supérieur à zéro.");return;}
+ expenses.push({id:Date.now(),name,amount,who,category});
+ saveExpenses();
+ document.getElementById("expenseName").value="";
+ document.getElementById("expenseAmount").value="";
+ document.getElementById("expenseWho").value="";
+}
+function removeExpense(id){expenses=expenses.filter(e=>e.id!==id);saveExpenses();}
+function euro(n){return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});}
+function renderExpenses(){
+ const rows=document.getElementById("expenseRows");
+ const total=expenses.reduce((s,e)=>s+e.amount,0);
+ document.getElementById("totalAmount").textContent=euro(total);
+ document.getElementById("perPerson").textContent=euro(total/12);
+ rows.innerHTML=expenses.length?expenses.map(e=>`<tr><td>${escapeHtml(e.name)}</td><td>${escapeHtml(e.category)}</td><td>${escapeHtml(e.who||"—")}</td><td>${euro(e.amount)}</td><td><button class="btn danger" onclick="removeExpense(${e.id})">Supprimer</button></td></tr>`).join(""):'<tr><td colspan="5">Aucune dépense enregistrée.</td></tr>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function exportExpenses(){
+ const data=[["Dépense","Catégorie","Payé par","Montant (€)"],...expenses.map(e=>[e.name,e.category,e.who,e.amount])];
+ const csv=data.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="depenses-belgique.csv";a.click();URL.revokeObjectURL(a.href);
+}
+renderExpenses();
+
+const tasks1=[
+"Vérifier les papiers d'identité de tous les voyageurs",
+"Confirmer les deux hébergements et les horaires d'arrivée",
+"Demander le dépôt anticipé des bagages à Ostende",
+"Vérifier les règles LEZ pour les deux véhicules",
+"Vérifier les assurances et l'assistance automobile",
+"Réserver les visites avec créneaux horaires",
+"Vérifier les ouvertures spéciales des 31 décembre et 1er janvier",
+"Prévoir vêtements chauds, imperméables et chaussures adaptées"
+];
+const tasks2=[
+"Répartir les 12 voyageurs dans les deux véhicules",
+"Vérifier les sièges et rehausseurs enfants nécessaires",
+"Définir les conducteurs et les relais",
+"Réserver le dîner du réveillon pour 12",
+"Prévoir les courses et menus communs",
+"Choisir les parkings relais pour Gand et Bruges",
+"Confirmer les bagages et le stationnement à Ostende",
+"Partager les horaires et points de rendez-vous",
+"Prévoir une solution de repas simple pour les arrivées du 26",
+"Confirmer le plan de départ du 1er janvier"
+];
+function buildChecks(id,tasks,key){
+ const saved=JSON.parse(localStorage.getItem(key)||"[]");
+ document.getElementById(id).innerHTML=tasks.map((t,i)=>`<label class="check"><input type="checkbox" ${saved.includes(i)?"checked":""} onchange="toggleTask('${key}',${i},this.checked)"><span>${t}</span></label>`).join("");
+}
+function toggleTask(key,i,checked){
+ let a=JSON.parse(localStorage.getItem(key)||"[]");
+ a=checked?[...new Set([...a,i])]:a.filter(x=>x!==i);
+ localStorage.setItem(key,JSON.stringify(a));
+}
+buildChecks("checks1",tasks1,"belgique2026_tasks1");
+buildChecks("checks2",tasks2,"belgique2026_tasks2");
+const noteKey="belgique2026_notes";
+const notes=document.getElementById("familyNotes");
+notes.value=localStorage.getItem(noteKey)||"";
+notes.addEventListener("input",()=>localStorage.setItem(noteKey,notes.value));
+function copyNotes(){
+ if(!notes.value.trim()){alert("Aucune note à copier.");return;}
+ navigator.clipboard.writeText(notes.value).then(()=>alert("Notes copiées.")).catch(()=>alert("La copie automatique n'est pas disponible sur ce navigateur."));
+}
+</script>
+</body>
+</html>
