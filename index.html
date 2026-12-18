@@ -90,8 +90,53 @@ footer a{color:#f0d39f}
  .card{box-shadow:none}
 }
 </style>
+<style>
+  body.auth-locked header,
+  body.auth-locked nav,
+  body.auth-locked main,
+  body.auth-locked footer {
+    display: none !important;
+  }
+
+  #authPanel {
+    max-width: 420px;
+    margin: 60px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.1);
+  }
+
+  #authPanel input,
+  #authPanel button {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 8px;
+  }
+</style>
 </head>
-<body>
+<body class="auth-locked">
+<div id="authPanel">
+  <h2>🇧🇪 Voyage en famille</h2>
+  <p>Connectez-vous pour accéder au carnet familial.</p>
+
+  <div id="loginForm">
+    <input id="loginEmail" type="email" placeholder="Votre adresse e-mail">
+    <input id="loginPassword" type="password" placeholder="Votre mot de passe">
+    <button id="loginButton" type="button">Se connecter</button>
+    <button id="resetButton" type="button">Mot de passe oublié ?</button>
+  </div>
+
+  <div id="newPasswordForm" style="display:none">
+    <p>Choisissez votre mot de passe personnel.</p>
+    <input id="newPassword" type="password" placeholder="Nouveau mot de passe">
+    <button id="savePasswordButton" type="button">Enregistrer mon mot de passe</button>
+  </div>
+
+  <p id="authMessage" role="status"></p>
+</div>
 <header>
  <div class="top">
   <div class="eyebrow">Carnet de voyage familial · Hiver 2026</div>
@@ -144,7 +189,7 @@ footer a{color:#f0d39f}
   </div>
   <div class="card third">
    <h3>Notre base à Ostende</h3>
-   <p>Location au 30 Ieperstraat, 8400 Oostende. Accès à partir de 16h le lundi 28 décembre.</p>
+   <p>Location à Ostende. Accès à partir de 16h le lundi 28 décembre. Adresse communiquée uniquement aux participants.</p>
    <span class="tag">28 décembre – 1er janvier</span>
   </div>
   <div class="card third">
@@ -243,7 +288,7 @@ footer a{color:#f0d39f}
     <li>Feu d'artifice d'Ostende annoncé à 23h59 dans les informations consultées précédemment : vérifier la confirmation officielle, le lieu et les consignes d'accès.</li>
    </ul>
    <div class="notice warning">Les bateaux comportent des escaliers raides, des échelles et des passages étroits. À évaluer pour les personnes ayant des difficultés de mobilité et les jeunes enfants.</div>
-   <a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/Ieperstraat+30,+Oostende/Mercator,+Oostende/">Carte du centre d'Ostende ↗</a>
+   <a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/Oostende/Mercator,+Oostende/">Carte du centre d'Ostende ↗</a>
   </div>
   <div class="day">
    <div class="daytime">Vendredi 1er janvier · Départs</div>
@@ -379,7 +424,7 @@ footer a{color:#f0d39f}
   <div class="card">
    <h3>Hébergements</h3>
    <p><strong>Bruxelles :</strong> 8 personnes hébergées chez des proches ; 4 personnes dans une location périphérique.</p>
-   <p><strong>Ostende :</strong> Ieperstraat 30, 8400 Oostende.</p>
+   <p><strong>Ostende :</strong> Adresse du logement communiquée aux participants.</p>
    <p>Arrivée possible lundi 28 décembre à partir de 16h. Départ vendredi 1er janvier avant 11h.</p>
    <p><strong>À confirmer :</strong> dépôt anticipé des bagages, stationnement, literie, linge, clés et consignes de départ.</p>
   </div>
@@ -505,7 +550,136 @@ footer a{color:#f0d39f}
  <p>Un carnet familial à compléter ensemble. Bon voyage !</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://nqhqfgulrflqfxlctizx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_goqyxYTpXFVDWSqDUmy6fA_IDyFAVV-";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const authPanel = document.getElementById("authPanel");
+const authMessage = document.getElementById("authMessage");
+const loginForm = document.getElementById("loginForm");
+const newPasswordForm = document.getElementById("newPasswordForm");
+
+async function handleSession(session) {
+  if (!session) {
+    document.body.classList.add("auth-locked");
+    authPanel.style.display = "block";
+    return;
+  }
+
+  const linkType = new URLSearchParams(
+  window.location.hash.substring(1)
+).get("type");
+
+const isRecoveryLink =
+  window.location.search.includes("code=") ||
+  linkType === "recovery" ||
+  linkType === "invite";
+
+if (isRecoveryLink) {
+    loginForm.style.display = "none";
+    newPasswordForm.style.display = "block";
+    authMessage.textContent = "Choisissez votre mot de passe.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("family_members")
+    .select("user_id, display_name, role")
+    .eq("user_id", session.user.id)
+    .maybeSingle();
+
+  if (error || !data) {
+    authMessage.textContent =
+      "Ce compte n'a pas encore été autorisé dans la famille.";
+    return;
+  }
+
+  authPanel.style.display = "none";
+  document.body.classList.remove("auth-locked");
+}
+
+document.getElementById("loginButton").addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  authMessage.textContent = "Connexion en cours…";
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    authMessage.textContent = "Connexion impossible : " + error.message;
+    return;
+  }
+
+  await handleSession(data.session);
+});
+
+document.getElementById("savePasswordButton").addEventListener("click", async () => {
+  const password = document.getElementById("newPassword").value;
+
+  if (password.length < 8) {
+    authMessage.textContent = "Choisissez un mot de passe d'au moins 8 caractères.";
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.updateUser({ password });
+
+  if (error) {
+    authMessage.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  window.history.replaceState(null, "", window.location.pathname);
+  authMessage.textContent = "Mot de passe enregistré !";
+
+  const { data } = await supabaseClient.auth.getSession();
+  await handleSession(data.session);
+});
+
+document.getElementById("resetButton").addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value.trim();
+
+  if (!email) {
+    authMessage.textContent = "Indiquez d'abord votre adresse e-mail.";
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+
+  authMessage.textContent = error
+    ? "Erreur : " + error.message
+    : "Si cette adresse existe, un e-mail de réinitialisation va être envoyé.";
+});
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    document.body.classList.add("auth-locked");
+    authPanel.style.display = "block";
+    loginForm.style.display = "none";
+    newPasswordForm.style.display = "block";
+    authMessage.textContent = "Choisissez votre nouveau mot de passe.";
+    return;
+  }
+
+  if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
+    handleSession(session);
+  }
+});
+
+supabaseClient.auth.getSession().then(({ data }) => {
+  handleSession(data.session);
+});
 const pages=[...document.querySelectorAll("section.page")];
 function showPage(id){
  pages.forEach(p=>p.classList.toggle("active",p.id===id));
