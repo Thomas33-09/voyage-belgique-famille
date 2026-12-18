@@ -565,26 +565,32 @@ const authMessage = document.getElementById("authMessage");
 const loginForm = document.getElementById("loginForm");
 const newPasswordForm = document.getElementById("newPasswordForm");
 
+let passwordSetupPending = (() => {
+  const params = new URLSearchParams(window.location.search);
+  const linkType = new URLSearchParams(
+    window.location.hash.substring(1)
+  ).get("type");
+
+  return params.has("code") ||
+    linkType === "recovery" ||
+    linkType === "invite";
+})();
+
 async function handleSession(session) {
-  if (!session) {
+  if (passwordSetupPending) {
     document.body.classList.add("auth-locked");
     authPanel.style.display = "block";
-    return;
-  }
-
-  const linkType = new URLSearchParams(
-  window.location.hash.substring(1)
-).get("type");
-
-const isRecoveryLink =
-  window.location.search.includes("code=") ||
-  linkType === "recovery" ||
-  linkType === "invite";
-
-if (isRecoveryLink) {
     loginForm.style.display = "none";
     newPasswordForm.style.display = "block";
     authMessage.textContent = "Choisissez votre mot de passe.";
+    return;
+  }
+
+  if (!session) {
+    document.body.classList.add("auth-locked");
+    authPanel.style.display = "block";
+    loginForm.style.display = "block";
+    newPasswordForm.style.display = "none";
     return;
   }
 
@@ -595,6 +601,8 @@ if (isRecoveryLink) {
     .maybeSingle();
 
   if (error || !data) {
+    document.body.classList.add("auth-locked");
+    authPanel.style.display = "block";
     authMessage.textContent =
       "Ce compte n'a pas encore été autorisé dans la famille.";
     return;
@@ -638,7 +646,6 @@ document.getElementById("savePasswordButton").addEventListener("click", async ()
     return;
   }
 
-  window.history.replaceState(null, "", window.location.pathname);
   authMessage.textContent = "Mot de passe enregistré !";
 
   const { data } = await supabaseClient.auth.getSession();
