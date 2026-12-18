@@ -491,7 +491,7 @@ footer a{color:#f0d39f}
    <select id="expenseCategory">
     <option>Hébergement</option><option>Transport</option><option>Repas et courses</option><option>Visites</option><option>Parking</option><option>Autre</option>
    </select>
-   <div class="actions"><button class="btn" onclick="addExpense()">Ajouter la dépense</button></div>
+   <div class="actions"><button type="button" class="btn" onclick="addExpense()">Ajouter la dépense</button></div>
   </div>
   <div class="card">
    <h3>Suivi des dépenses</h3>
@@ -713,6 +713,14 @@ function showPage(id){
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 
 let expenses = [];
+
+function euro(value) {
+  return new Intl.NumberFormat("fr-FR", {
+    style: "currency",
+    currency: "EUR"
+  }).format(Number(value) || 0);
+}
+
 let expensesChannel = null;
 
 async function loadExpenses() {
