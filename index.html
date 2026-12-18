@@ -610,6 +610,23 @@ async function handleSession(session) {
 
   authPanel.style.display = "none";
   document.body.classList.remove("auth-locked");
+  await loadExpenses();
+
+  if (!expensesChannel) {
+  expensesChannel = supabaseClient
+    .channel("expenses-live")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "expenses"
+      },
+      () => loadExpenses()
+    )
+    .subscribe();
+}
+
 }
 
 document.getElementById("loginButton").addEventListener("click", async () => {
@@ -695,38 +712,130 @@ function showPage(id){
 }
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 
-const expenseKey="belgique2026_expenses";
-let expenses=JSON.parse(localStorage.getItem(expenseKey)||"[]");
-function saveExpenses(){localStorage.setItem(expenseKey,JSON.stringify(expenses));renderExpenses();}
-function addExpense(){
- const name=document.getElementById("expenseName").value.trim();
- const amount=Number(document.getElementById("expenseAmount").value);
- const who=document.getElementById("expenseWho").value.trim();
- const category=document.getElementById("expenseCategory").value;
- if(!name||!amount||amount<=0){alert("Indique une dépense et un montant supérieur à zéro.");return;}
- expenses.push({id:Date.now(),name,amount,who,category});
- saveExpenses();
- document.getElementById("expenseName").value="";
- document.getElementById("expenseAmount").value="";
- document.getElementById("expenseWho").value="";
+let expenses = [];
+let expensesChannel = null;
+
+async function loadExpenses() {
+  const { data, error } = await supabaseClient
+    .from("expenses")
+    .select("*")
+    .order("expense_date", { ascending: false });
+
+  if (error) {
+    console.error("Erreur chargement budget :", error);
+    return;
+  }
+
+  expenses = data.map(e => ({
+    id: e.id,
+    name: e.description,
+    amount: Number(e.amount),
+    who: e.notes || "",
+    category: e.category || ""
+  }));
+
+  renderExpenses();
 }
-function removeExpense(id){expenses=expenses.filter(e=>e.id!==id);saveExpenses();}
-function euro(n){return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});}
-function renderExpenses(){
- const rows=document.getElementById("expenseRows");
- const total=expenses.reduce((s,e)=>s+e.amount,0);
- document.getElementById("totalAmount").textContent=euro(total);
- document.getElementById("perPerson").textContent=euro(total/12);
- rows.innerHTML=expenses.length?expenses.map(e=>`<tr><td>${escapeHtml(e.name)}</td><td>${escapeHtml(e.category)}</td><td>${escapeHtml(e.who||"—")}</td><td>${euro(e.amount)}</td><td><button class="btn danger" onclick="removeExpense(${e.id})">Supprimer</button></td></tr>`).join(""):'<tr><td colspan="5">Aucune dépense enregistrée.</td></tr>';
+
+async function addExpense() {
+  const name = document.getElementById("expenseName").value.trim();
+  const amount = Number(document.getElementById("expenseAmount").value);
+  const who = document.getElementById("expenseWho").value.trim();
+  const category = document.getElementById("expenseCategory").value;
+
+  if (!name || !amount || amount <= 0) {
+    alert("Indique une dépense et un montant supérieur à zéro.");
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    alert("Vous devez être connecté pour ajouter une dépense.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("expenses")
+    .insert({
+      description: name,
+      amount: amount,
+      category: category,
+      notes: who,
+      expense_date: new Date().toISOString().slice(0, 10),
+      paid_by: userData.user.id,
+      created_by: userData.user.id
+    });
+
+  if (error) {
+    alert("Impossible d'enregistrer : " + error.message);
+    return;
+  }
+
+  document.getElementById("expenseName").value = "";
+  document.getElementById("expenseAmount").value = "";
+  document.getElementById("expenseWho").value = "";
+
+  await loadExpenses();
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function exportExpenses(){
- const data=[["Dépense","Catégorie","Payé par","Montant (€)"],...expenses.map(e=>[e.name,e.category,e.who,e.amount])];
- const csv=data.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");
- const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="depenses-belgique.csv";a.click();URL.revokeObjectURL(a.href);
+
+async function removeExpense(id) {
+  if (!confirm("Supprimer cette dépense ?")) return;
+
+  const { error } = await supabaseClient
+    .from("expenses")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Suppression impossible : " + error.message);
+    return;
+  }
+
+  await loadExpenses();
 }
-renderExpenses();
+
+function renderExpenses() {
+  const rows = document.getElementById("expenseRows");
+  const total = expenses.reduce((s, e) => s + e.amount, 0);
+
+  document.getElementById("totalAmount").textContent = euro(total);
+  document.getElementById("perPerson").textContent = euro(total / 12);
+
+  rows.innerHTML = expenses.length
+    ? expenses.map(e =>
+      `<tr>
+        <td>${escapeHtml(e.name)}</td>
+        <td>${escapeHtml(e.category)}</td>
+        <td>${escapeHtml(e.who || "—")}</td>
+        <td>${euro(e.amount)}</td>
+        <td><button class="btn danger" onclick="removeExpense('${e.id}')">Supprimer</button></td>
+      </tr>`
+    ).join("")
+    : '<tr><td colspan="5">Aucune dépense enregistrée.</td></tr>';
+}
+
+function exportExpenses() {
+  const data = [
+    ["Dépense", "Catégorie", "Payé par", "Montant (€)"],
+    ...expenses.map(e => [e.name, e.category, e.who, e.amount])
+  ];
+
+  const csv = data.map(r =>
+    r.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(";")
+  ).join("\n");
+
+  const blob = new Blob(["\uFEFF" + csv], {
+    type: "text/csv;charset=utf-8"
+  });
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "depenses-belgique.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 
 const tasks1=[
 "Vérifier les papiers d'identité de tous les voyageurs",
