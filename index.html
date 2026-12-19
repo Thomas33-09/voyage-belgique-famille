@@ -721,6 +721,18 @@ function euro(value) {
   }).format(Number(value) || 0);
 }
 
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char];
+  });
+}
+
 let expensesChannel = null;
 
 async function loadExpenses() {
