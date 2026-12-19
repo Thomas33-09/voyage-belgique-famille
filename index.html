@@ -841,18 +841,28 @@ let reservations = [];
 let reservationsChannel = null;
 
 async function loadReservations() {
-  const { data, error } = await supabaseClient
-    .from("reservations")
-    .select("*")
-    .order("reservation_date", { ascending: true });
+  const rows = document.getElementById("reservationRows");
+  rows.textContent = "Chargement des réservations...";
 
-  if (error) {
-    console.error("Erreur chargement réservations :", error);
-    return;
+  try {
+    const { data, error } = await supabaseClient
+      .from("reservations")
+      .select("*")
+      .order("reservation_date", { ascending: true });
+
+    if (error) {
+      console.error("Erreur chargement réservations :", error);
+      rows.textContent = "Erreur de chargement : " + error.message;
+      return;
+    }
+
+    reservations = data || [];
+    renderReservations();
+
+  } catch (error) {
+    console.error("Erreur inattendue :", error);
+    rows.textContent = "Erreur inattendue : " + error.message;
   }
-
-  reservations = data;
-  renderReservations();
 }
 
 async function addReservation() {
