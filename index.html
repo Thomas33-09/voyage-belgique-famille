@@ -745,6 +745,23 @@ async function handleSession(session) {
       .subscribe();
   }
 
+  await loadChecklist();
+
+  if (!checklistChannel) {
+    checklistChannel = supabaseClient
+      .channel("checklist-live")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "family_checklist"
+        },
+        () => loadChecklist()
+      )
+      .subscribe();
+  }
+
 }
 
 document.getElementById("loginButton").addEventListener("click", async () => {
@@ -1111,17 +1128,54 @@ const tasks2=[
 "Prévoir une solution de repas simple pour les arrivées du 26",
 "Confirmer le plan de départ du 1er janvier"
 ];
-function buildChecks(id,tasks,key){
- const saved=JSON.parse(localStorage.getItem(key)||"[]");
- document.getElementById(id).innerHTML=tasks.map((t,i)=>`<label class="check"><input type="checkbox" ${saved.includes(i)?"checked":""} onchange="toggleTask('${key}',${i},this.checked)"><span>${t}</span></label>`).join("");
+let checklistChannel = null;
+
+async function loadChecklist() {
+  const { data, error } = await supabaseClient
+    .from("family_checklist")
+    .select("*");
+
+  if (error) {
+    console.error("Erreur chargement checklist :", error);
+    return;
+  }
+
+  const saved = {};
+  data.forEach(item => {
+    if (!saved[item.task_key]) saved[item.task_key] = [];
+    if (item.completed) saved[item.task_key].push(item.task_index);
+  });
+
+  buildChecks("checks1", tasks1, "belgique2026_tasks1", saved);
+  buildChecks("checks2", tasks2, "belgique2026_tasks2", saved);
 }
-function toggleTask(key,i,checked){
- let a=JSON.parse(localStorage.getItem(key)||"[]");
- a=checked?[...new Set([...a,i])]:a.filter(x=>x!==i);
- localStorage.setItem(key,JSON.stringify(a));
+function buildChecks(id,tasks,key,saved={}){
+ const completed=saved[key] || [];
+ document.getElementById(id).innerHTML=tasks.map((t,i)=>`
+  <label class="check">
+   <input type="checkbox"
+    ${completed.includes(i)?"checked":""}
+    onchange="toggleTask('${key}',${i},this.checked)">
+   <span>${t}</span>
+  </label>
+ `).join("");
 }
-buildChecks("checks1",tasks1,"belgique2026_tasks1");
-buildChecks("checks2",tasks2,"belgique2026_tasks2");
+async function toggleTask(key,i,checked){
+ const { error } = await supabaseClient
+  .from("family_checklist")
+  .upsert({
+   task_key: key,
+   task_index: i,
+   completed: checked,
+   updated_at: new Date().toISOString()
+  });
+
+ if(error){
+  alert("Impossible d'enregistrer la coche : " + error.message);
+  await loadChecklist();
+ }
+}
+
 const noteKey="belgique2026_notes";
 const notes=document.getElementById("familyNotes");
 notes.value=localStorage.getItem(noteKey)||"";
