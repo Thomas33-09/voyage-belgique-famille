@@ -728,6 +728,23 @@ async function handleSession(session) {
     .subscribe();
 }
 
+  await loadReservations();
+
+  if (!reservationsChannel) {
+    reservationsChannel = supabaseClient
+      .channel("reservations-live")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "reservations"
+        },
+        () => loadReservations()
+      )
+      .subscribe();
+  }
+
 }
 
 document.getElementById("loginButton").addEventListener("click", async () => {
@@ -1013,22 +1030,6 @@ async function addExpense() {
 
   await loadExpenses();
 
-  await loadReservations();
-
-if (!reservationsChannel) {
-  reservationsChannel = supabaseClient
-    .channel("reservations-live")
-    .on(
-      "postgres_changes",
-      {
-        event: "*",
-        schema: "public",
-        table: "reservations"
-      },
-      () => loadReservations()
-    )
-    .subscribe();
-}
 }
 
 async function removeExpense(id) {
