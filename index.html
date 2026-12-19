@@ -747,6 +747,24 @@ async function handleSession(session) {
 
   await loadChecklist();
 
+  await loadFamilyNotes();
+
+if (!notesChannel) {
+  notesChannel = supabaseClient
+    .channel("family-notes-live")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "family_notes",
+        filter: "id=eq.voyage-belgique-famille"
+      },
+      () => loadFamilyNotes()
+    )
+    .subscribe();
+}
+
   if (!checklistChannel) {
     checklistChannel = supabaseClient
       .channel("checklist-live")
@@ -1176,10 +1194,47 @@ async function toggleTask(key,i,checked){
  }
 }
 
-const noteKey="belgique2026_notes";
-const notes=document.getElementById("familyNotes");
-notes.value=localStorage.getItem(noteKey)||"";
-notes.addEventListener("input",()=>localStorage.setItem(noteKey,notes.value));
+const noteKey = "voyage-belgique-famille";
+const notes = document.getElementById("familyNotes");
+
+let notesChannel = null;
+let notesTimer = null;
+
+async function loadFamilyNotes() {
+  const { data, error } = await supabaseClient
+    .from("family_notes")
+    .select("content")
+    .eq("id", noteKey)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Erreur chargement des notes :", error);
+    return;
+  }
+
+  notes.value = data ? data.content : "";
+}
+
+async function saveFamilyNotes() {
+  const { error } = await supabaseClient
+    .from("family_notes")
+    .upsert({
+      id: noteKey,
+      content: notes.value,
+      updated_at: new Date().toISOString()
+    });
+
+  if (error) {
+    console.error("Erreur sauvegarde des notes :", error);
+    alert("Impossible d'enregistrer les notes : " + error.message);
+  }
+}
+
+notes.addEventListener("input", () => {
+  clearTimeout(notesTimer);
+  notesTimer = setTimeout(saveFamilyNotes, 800);
+});
+
 function copyNotes(){
  if(!notes.value.trim()){alert("Aucune note à copier.");return;}
  navigator.clipboard.writeText(notes.value).then(()=>alert("Notes copiées.")).catch(()=>alert("La copie automatique n'est pas disponible sur ce navigateur."));
