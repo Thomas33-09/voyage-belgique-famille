@@ -476,6 +476,59 @@ footer a{color:#f0d39f}
  </div>
 </section>
 
+
+<section class="page" id="reservations">
+ <h2>Réservations familiales</h2>
+ <p class="lead">Les réservations confirmées ou à effectuer pour toute la famille.</p>
+
+ <div class="card">
+  <h3>Ajouter une réservation</h3>
+  <div class="grid">
+   <div>
+    <label for="reservationTitle">Établissement ou activité</label>
+    <input id="reservationTitle" type="text" placeholder="Ex. : Maison James Ensor">
+   </div>
+   <div>
+    <label for="reservationDate">Date</label>
+    <input id="reservationDate" type="date">
+   </div>
+   <div>
+    <label for="reservationTime">Heure</label>
+    <input id="reservationTime" type="time">
+   </div>
+   <div>
+    <label for="reservationPeople">Nombre de personnes</label>
+    <input id="reservationPeople" type="number" min="1" max="12" value="12">
+   </div>
+   <div>
+    <label for="reservationLocation">Ville ou adresse</label>
+    <input id="reservationLocation" type="text" placeholder="Ex. : Ostende">
+   </div>
+   <div>
+    <label for="reservationStatus">État</label>
+    <select id="reservationStatus">
+     <option value="À réserver">À réserver</option>
+     <option value="Demandée">Demandée</option>
+     <option value="Confirmée">Confirmée</option>
+     <option value="Annulée">Annulée</option>
+    </select>
+   </div>
+   <div class="full">
+    <label for="reservationDetails">Informations complémentaires</label>
+    <textarea id="reservationDetails" placeholder="Référence, nom du réservataire, remarques..."></textarea>
+   </div>
+  </div>
+  <div class="actions">
+   <button type="button" class="btn" onclick="addReservation()">Ajouter la réservation</button>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>Journal des réservations</h3>
+  <div id="reservationRows">Chargement des réservations...</div>
+ </div>
+</section>
+
 <section class="page" id="budget">
  <h2>Budget et dépenses</h2>
  <p class="lead">Un petit outil pour noter les frais du voyage. Les données saisies sont enregistrées dans le navigateur de cet appareil uniquement.</p>
@@ -735,6 +788,109 @@ function escapeHtml(value) {
 
 let expensesChannel = null;
 
+
+let reservations = [];
+let reservationsChannel = null;
+
+async function loadReservations() {
+  const { data, error } = await supabaseClient
+    .from("reservations")
+    .select("*")
+    .order("reservation_date", { ascending: true });
+
+  if (error) {
+    console.error("Erreur chargement réservations :", error);
+    return;
+  }
+
+  reservations = data;
+  renderReservations();
+}
+
+async function addReservation() {
+  const title = document.getElementById("reservationTitle").value.trim();
+  const date = document.getElementById("reservationDate").value;
+  const time = document.getElementById("reservationTime").value || null;
+  const people = Number(document.getElementById("reservationPeople").value);
+  const location = document.getElementById("reservationLocation").value.trim();
+  const status = document.getElementById("reservationStatus").value;
+  const details = document.getElementById("reservationDetails").value.trim();
+
+  if (!title || !date || !people || people < 1) {
+    alert("Indique au minimum un établissement, une date et le nombre de personnes.");
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    alert("Vous devez être connecté.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("reservations")
+    .insert({
+      title: title,
+      reservation_date: date,
+      reservation_time: time,
+      location: location,
+      details: "Personnes : " + people + " — " + details,
+      status: status,
+      created_by: userData.user.id
+    });
+
+  if (error) {
+    alert("Impossible d'enregistrer : " + error.message);
+    return;
+  }
+
+  document.getElementById("reservationTitle").value = "";
+  document.getElementById("reservationDate").value = "";
+  document.getElementById("reservationTime").value = "";
+  document.getElementById("reservationPeople").value = "12";
+  document.getElementById("reservationLocation").value = "";
+  document.getElementById("reservationDetails").value = "";
+
+  await loadReservations();
+}
+
+function renderReservations() {
+  const rows = document.getElementById("reservationRows");
+
+  rows.innerHTML = reservations.length
+    ? reservations.map(r => `
+      <div class="notice">
+        <strong>${escapeHtml(r.title)}</strong><br>
+        Date : ${escapeHtml(r.reservation_date || "À définir")}<br>
+        Heure : ${escapeHtml(r.reservation_time || "À définir")}<br>
+        Lieu : ${escapeHtml(r.location || "À préciser")}<br>
+        État : ${escapeHtml(r.status || "À confirmer")}<br>
+        ${escapeHtml(r.details || "")}
+        <br>
+        <button class="btn danger" onclick="removeReservation('${r.id}')">Supprimer</button>
+      </div>
+    `).join("")
+    : "Aucune réservation enregistrée.";
+}
+
+async function removeReservation(id) {
+  if (!confirm("Supprimer cette réservation ?")) return;
+
+  const { error } = await supabaseClient
+    .from("reservations")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Suppression impossible : " + error.message);
+    return;
+  }
+
+  await loadReservations();
+}
+
 async function loadExpenses() {
   const { data, error } = await supabaseClient
     .from("expenses")
@@ -798,6 +954,23 @@ async function addExpense() {
   document.getElementById("expenseWho").value = "";
 
   await loadExpenses();
+
+  await loadReservations();
+
+if (!reservationsChannel) {
+  reservationsChannel = supabaseClient
+    .channel("reservations-live")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "reservations"
+      },
+      () => loadReservations()
+    )
+    .subscribe();
+}
 }
 
 async function removeExpense(id) {
