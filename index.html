@@ -89,6 +89,37 @@ footer a{color:#f0d39f}
  body{background:white}
  .card{box-shadow:none}
 }
+.reservation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.reservation-grid > div {
+  min-width: 0;
+}
+
+.reservation-grid label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.reservation-grid input,
+.reservation-grid select,
+.reservation-grid textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.reservation-grid .full {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  .reservation-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
 <style>
   body.auth-locked header,
@@ -484,7 +515,7 @@ footer a{color:#f0d39f}
 
  <div class="card">
   <h3>Ajouter une réservation</h3>
-  <div class="grid">
+  <div class="grid reservation-grid">
    <div>
     <label for="reservationTitle">Établissement ou activité</label>
     <input id="reservationTitle" type="text" placeholder="Ex. : Maison James Ensor">
