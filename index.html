@@ -90,25 +90,42 @@ footer a{color:#f0d39f}
  .card{box-shadow:none}
 }
 .reservation-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  gap: 20px;
+  box-sizing: border-box;
 }
 
 .reservation-grid > div {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  width: 100%;
 }
 
 .reservation-grid label {
   display: block;
+  width: 100%;
   margin-bottom: 8px;
+  font-weight: 600;
 }
 
 .reservation-grid input,
 .reservation-grid select,
 .reservation-grid textarea {
-  width: 100%;
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0;
+  min-height: 46px;
   box-sizing: border-box;
+  padding: 10px 12px;
+  font-size: 16px;
+}
+
+.reservation-grid textarea {
+  min-height: 100px;
 }
 
 .reservation-grid .full {
@@ -117,10 +134,9 @@ footer a{color:#f0d39f}
 
 @media (max-width: 600px) {
   .reservation-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr !important;
   }
-}
-</style>
+}</style>
 <style>
   body.auth-locked header,
   body.auth-locked nav,
@@ -515,7 +531,7 @@ footer a{color:#f0d39f}
 
  <div class="card">
   <h3>Ajouter une réservation</h3>
-  <div class="grid reservation-grid">
+  <div class="reservation-grid">
    <div>
     <label for="reservationTitle">Établissement ou activité</label>
     <input id="reservationTitle" type="text" placeholder="Ex. : Maison James Ensor">
