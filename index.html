@@ -1182,18 +1182,31 @@ async function loadComments(itemId) {
     return;
   }
 
-  const userIds = [...new Set(data.map(c => c.user_id))];
+  const { data: userData } = await supabaseClient.auth.getUser();
+  const currentUser = userData?.user;
 
+  let isAdmin = false;
+
+  if (currentUser) {
+    const { data: profile } = await supabaseClient
+      .from("family_members")
+      .select("role")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    isAdmin = profile?.role === "admin";
+  }
+
+  const userIds = [...new Set(data.map(c => c.user_id))];
   let members = [];
 
   if (userIds.length) {
-    const { data: memberData, error: memberError } = await supabaseClient
+    const { data: memberData } = await supabaseClient
       .from("family_members")
       .select("user_id, display_name")
       .in("user_id", userIds);
 
-    if (!memberError) members = memberData || [];
-
+    members = memberData || [];
   }
 
   container.innerHTML = `
@@ -1202,12 +1215,21 @@ async function loadComments(itemId) {
       ? data.map(c => {
           const member = members.find(m => m.user_id === c.user_id);
           const author = member ? member.display_name : "Membre de la famille";
+          const canDelete = currentUser &&
+            (currentUser.id === c.user_id || isAdmin);
 
           return `
-            <p class="notice">
+            <div class="notice">
               <strong>${escapeHtml(author)}</strong><br>
               ${escapeHtml(c.comment)}
-            </p>
+              ${canDelete ? `
+                <br>
+                <button class="btn danger"
+                  onclick="deleteComment('${c.id}', '${itemId}')">
+                  Supprimer
+                </button>
+              ` : ""}
+            </div>
           `;
         }).join("")
       : "<p>Aucun commentaire pour le moment.</p>"
@@ -1221,6 +1243,22 @@ async function loadComments(itemId) {
       Envoyer le commentaire
     </button>
   `;
+}
+
+async function deleteComment(commentId, itemId) {
+  if (!confirm("Supprimer ce commentaire ?")) return;
+
+  const { error } = await supabaseClient
+    .from("itinerary_comments")
+    .delete()
+    .eq("id", commentId);
+
+  if (error) {
+    alert("Impossible de supprimer le commentaire : " + error.message);
+    return;
+  }
+
+  await loadComments(itemId);
 }
 
 async function addComment(itemId) {
