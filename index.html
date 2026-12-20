@@ -1130,10 +1130,55 @@ function renderItineraryItems() {
         Ville : ${escapeHtml(item.city || "À préciser")}<br>
         ${escapeHtml(item.description || "")}
         <br>
+        <button class="btn" onclick="editItineraryItem('${item.id}')">Modifier</button>
         <button class="btn danger" onclick="removeItineraryItem('${item.id}')">Supprimer</button>
       </div>
     `).join("")
     : "Aucune proposition enregistrée.";
+}
+
+async function editItineraryItem(id) {
+  const item = itineraryItems.find(i => i.id === id);
+  if (!item) return;
+
+  const title = prompt("Activité :", item.title);
+  if (title === null) return;
+
+  const date = prompt("Date (AAAA-MM-JJ) :", item.visit_date || "");
+  if (date === null) return;
+
+  const time = prompt("Heure (HH:MM) :", item.start_time || "");
+  if (time === null) return;
+
+  const city = prompt("Ville :", item.city || "");
+  if (city === null) return;
+
+  const description = prompt("Informations complémentaires :", item.description || "");
+  if (description === null) return;
+
+  if (!title.trim() || !date.trim()) {
+    alert("L'activité et la date sont obligatoires.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("itinerary_items")
+    .update({
+      title: title.trim(),
+      visit_date: date.trim(),
+      start_time: time.trim() || null,
+      city: city.trim(),
+      description: description.trim()
+    })
+    .eq("id", id);
+
+  if (error) {
+    alert("Modification impossible : " + error.message);
+    return;
+  }
+
+  await loadItineraryItems();
+  alert("Proposition modifiée !");
 }
 
 async function removeItineraryItem(id) {
