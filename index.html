@@ -796,6 +796,27 @@ if (!itineraryChannel) {
     .subscribe();
 }
 
+if (!commentsChannel) {
+  commentsChannel = supabaseClient
+    .channel("itinerary-comments-live")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "itinerary_comments"
+      },
+      (payload) => {
+        const itemId =
+          payload.new?.itinerary_item_id ||
+          payload.old?.itinerary_item_id;
+
+        if (itemId) loadComments(itemId);
+      }
+    )
+    .subscribe();
+}
+
   await loadChecklist();
 
   await loadFamilyNotes();
@@ -1054,6 +1075,7 @@ async function removeReservation(id) {
 
 let itineraryItems = [];
 let itineraryChannel = null;
+let commentsChannel = null;
 
 async function loadItineraryItems() {
   const rows = document.getElementById("itineraryRows");
@@ -1129,12 +1151,87 @@ function renderItineraryItems() {
         Heure : ${escapeHtml(item.start_time || "À définir")}<br>
         Ville : ${escapeHtml(item.city || "À préciser")}<br>
         ${escapeHtml(item.description || "")}
-        <br>
-        <button class="btn" onclick="editItineraryItem('${item.id}')">Modifier</button>
-        <button class="btn danger" onclick="removeItineraryItem('${item.id}')">Supprimer</button>
+
+        <div id="comments-${item.id}">
+          Chargement des commentaires...
+        </div>
+
+        <div class="actions">
+          <button class="btn" onclick="editItineraryItem('${item.id}')">Modifier</button>
+          <button class="btn danger" onclick="removeItineraryItem('${item.id}')">Supprimer</button>
+        </div>
       </div>
     `).join("")
     : "Aucune proposition enregistrée.";
+
+  itineraryItems.forEach(item => loadComments(item.id));
+}
+
+async function loadComments(itemId) {
+  const container = document.getElementById("comments-" + itemId);
+  if (!container) return;
+
+  const { data, error } = await supabaseClient
+    .from("itinerary_comments")
+    .select("*")
+    .eq("itinerary_item_id", itemId)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    container.textContent = "Erreur de chargement des commentaires.";
+    return;
+  }
+
+  container.innerHTML = `
+    <h4>Commentaires de la famille</h4>
+    ${data.length
+      ? data.map(c => `
+        <p class="notice">${escapeHtml(c.comment)}</p>
+      `).join("")
+      : "<p>Aucun commentaire pour le moment.</p>"
+    }
+
+    <textarea id="comment-text-${itemId}"
+      placeholder="Écrire un commentaire..."></textarea>
+
+    <button class="btn"
+      onclick="addComment('${itemId}')">
+      Envoyer le commentaire
+    </button>
+  `;
+}
+
+async function addComment(itemId) {
+  const field = document.getElementById("comment-text-" + itemId);
+  const comment = field.value.trim();
+
+  if (!comment) {
+    alert("Écris un commentaire avant de l'envoyer.");
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    alert("Vous devez être connecté.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("itinerary_comments")
+    .insert({
+      itinerary_item_id: itemId,
+      user_id: userData.user.id,
+      comment: comment
+    });
+
+  if (error) {
+    alert("Impossible d'envoyer le commentaire : " + error.message);
+    return;
+  }
+
+  await loadComments(itemId);
 }
 
 async function editItineraryItem(id) {
