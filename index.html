@@ -1193,6 +1193,8 @@ async function loadComments(itemId) {
       .in("user_id", userIds);
 
     if (!memberError) members = memberData || [];
+console.log("Membres récupérés :", memberData);
+console.log("Erreur membres :", memberError);
   }
 
   container.innerHTML = `
