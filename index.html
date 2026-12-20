@@ -344,6 +344,40 @@ footer a{color:#f0d39f}
    <p>Petit-déjeuner, rangement et départ du logement avant 11h. Répartition des voyageurs vers Bordeaux, Peyssies, Boussens et Loubières. Pas de visite prévue.</p>
   </div>
  </div>
+<div class="card full">
+  <h3>Propositions et modifications de la famille</h3>
+  <p class="lead">Ajoutez une activité ou une modification au programme. Toute la famille pourra la consulter.</p>
+
+  <div class="reservation-grid">
+    <div>
+      <label for="itineraryTitle">Activité ou proposition</label>
+      <input id="itineraryTitle" type="text" placeholder="Ex. : Visite d'un musée">
+    </div>
+    <div>
+      <label for="itineraryDate">Date</label>
+      <input id="itineraryDate" type="date">
+    </div>
+    <div>
+      <label for="itineraryTime">Heure</label>
+      <input id="itineraryTime" type="time">
+    </div>
+    <div>
+      <label for="itineraryCity">Ville</label>
+      <input id="itineraryCity" type="text" placeholder="Ex. : Bruges">
+    </div>
+    <div class="full">
+      <label for="itineraryDescription">Informations complémentaires</label>
+      <textarea id="itineraryDescription" placeholder="Détails, remarques, proposition..."></textarea>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn" onclick="addItineraryItem()">Ajouter au programme</button>
+  </div>
+
+  <h3>Propositions enregistrées</h3>
+  <div id="itineraryRows">Chargement des propositions...</div>
+</div>
 </section>
 
 <section class="page" id="villes">
@@ -745,6 +779,23 @@ async function handleSession(session) {
       .subscribe();
   }
 
+  await loadItineraryItems();
+
+if (!itineraryChannel) {
+  itineraryChannel = supabaseClient
+    .channel("itinerary-live")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "itinerary_items"
+      },
+      () => loadItineraryItems()
+    )
+    .subscribe();
+}
+
   await loadChecklist();
 
   await loadFamilyNotes();
@@ -999,6 +1050,106 @@ async function removeReservation(id) {
   }
 
   await loadReservations();
+}
+
+let itineraryItems = [];
+let itineraryChannel = null;
+
+async function loadItineraryItems() {
+  const rows = document.getElementById("itineraryRows");
+
+  const { data, error } = await supabaseClient
+    .from("itinerary_items")
+    .select("*")
+    .order("visit_date", { ascending: true })
+    .order("start_time", { ascending: true });
+
+  if (error) {
+    rows.textContent = "Erreur de chargement : " + error.message;
+    return;
+  }
+
+  itineraryItems = data || [];
+  renderItineraryItems();
+}
+
+async function addItineraryItem() {
+  const title = document.getElementById("itineraryTitle").value.trim();
+  const date = document.getElementById("itineraryDate").value;
+  const time = document.getElementById("itineraryTime").value || null;
+  const city = document.getElementById("itineraryCity").value.trim();
+  const description = document.getElementById("itineraryDescription").value.trim();
+
+  if (!title || !date) {
+    alert("Indique au minimum une activité et une date.");
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    alert("Vous devez être connecté.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("itinerary_items")
+    .insert({
+      title: title,
+      visit_date: date,
+      start_time: time,
+      city: city,
+      description: description,
+      created_by: userData.user.id
+    });
+
+  if (error) {
+    alert("Impossible d'enregistrer : " + error.message);
+    return;
+  }
+
+  document.getElementById("itineraryTitle").value = "";
+  document.getElementById("itineraryDate").value = "";
+  document.getElementById("itineraryTime").value = "";
+  document.getElementById("itineraryCity").value = "";
+  document.getElementById("itineraryDescription").value = "";
+
+  await loadItineraryItems();
+}
+
+function renderItineraryItems() {
+  const rows = document.getElementById("itineraryRows");
+
+  rows.innerHTML = itineraryItems.length
+    ? itineraryItems.map(item => `
+      <div class="notice">
+        <strong>${escapeHtml(item.title)}</strong><br>
+        Date : ${escapeHtml(item.visit_date || "À définir")}<br>
+        Heure : ${escapeHtml(item.start_time || "À définir")}<br>
+        Ville : ${escapeHtml(item.city || "À préciser")}<br>
+        ${escapeHtml(item.description || "")}
+        <br>
+        <button class="btn danger" onclick="removeItineraryItem('${item.id}')">Supprimer</button>
+      </div>
+    `).join("")
+    : "Aucune proposition enregistrée.";
+}
+
+async function removeItineraryItem(id) {
+  if (!confirm("Supprimer cette proposition ?")) return;
+
+  const { error } = await supabaseClient
+    .from("itinerary_items")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Suppression impossible : " + error.message);
+    return;
+  }
+
+  await loadItineraryItems();
 }
 
 async function loadExpenses() {
