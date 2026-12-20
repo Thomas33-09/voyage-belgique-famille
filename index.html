@@ -817,6 +817,23 @@ if (!commentsChannel) {
     .subscribe();
 }
 
+if (!repliesChannel) {
+  repliesChannel = supabaseClient
+    .channel("comment-replies-live")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "comment_replies"
+      },
+      () => {
+        itineraryItems.forEach(item => loadComments(item.id));
+      }
+    )
+    .subscribe();
+}
+
   await loadChecklist();
 
   await loadFamilyNotes();
@@ -1076,6 +1093,7 @@ async function removeReservation(id) {
 let itineraryItems = [];
 let itineraryChannel = null;
 let commentsChannel = null;
+let repliesChannel = null;
 
 async function loadItineraryItems() {
   const rows = document.getElementById("itineraryRows");
@@ -1171,9 +1189,9 @@ async function loadComments(itemId) {
   const container = document.getElementById("comments-" + itemId);
   if (!container) return;
 
-  const { data, error } = await supabaseClient
+  const { data: comments, error } = await supabaseClient
     .from("itinerary_comments")
-    .select("id, comment, created_at, user_id")
+    .select("*")
     .eq("itinerary_item_id", itemId)
     .order("created_at", { ascending: true });
 
@@ -1197,7 +1215,29 @@ async function loadComments(itemId) {
     isAdmin = profile?.role === "admin";
   }
 
-  const userIds = [...new Set(data.map(c => c.user_id))];
+  const commentIds = comments.map(c => c.id);
+  let replies = [];
+
+  if (commentIds.length) {
+    const { data: replyData, error: replyError } = await supabaseClient
+      .from("comment_replies")
+      .select("*")
+      .in("comment_id", commentIds)
+      .order("created_at", { ascending: true });
+
+    if (replyError) {
+      container.textContent = "Erreur de chargement des réponses.";
+      return;
+    }
+
+    replies = replyData || [];
+  }
+
+  const userIds = [...new Set([
+    ...comments.map(c => c.user_id),
+    ...replies.map(r => r.user_id)
+  ])];
+
   let members = [];
 
   if (userIds.length) {
@@ -1209,19 +1249,28 @@ async function loadComments(itemId) {
     members = memberData || [];
   }
 
+  function authorName(userId) {
+    const member = members.find(m => m.user_id === userId);
+    return member ? member.display_name : "Membre de la famille";
+  }
+
   container.innerHTML = `
     <h4>Commentaires de la famille</h4>
-    ${data.length
-      ? data.map(c => {
-          const member = members.find(m => m.user_id === c.user_id);
-          const author = member ? member.display_name : "Membre de la famille";
+
+    ${comments.length
+      ? comments.map(c => {
           const canDelete = currentUser &&
             (currentUser.id === c.user_id || isAdmin);
 
+          const commentReplies = replies.filter(
+            r => r.comment_id === c.id
+          );
+
           return `
             <div class="notice">
-              <strong>${escapeHtml(author)}</strong><br>
+              <strong>${escapeHtml(authorName(c.user_id))}</strong><br>
               ${escapeHtml(c.comment)}
+
               ${canDelete ? `
                 <br>
                 <button class="btn danger"
@@ -1229,6 +1278,40 @@ async function loadComments(itemId) {
                   Supprimer
                 </button>
               ` : ""}
+
+              <div style="margin-left:20px; margin-top:12px;">
+                <strong>Réponses</strong>
+
+                ${commentReplies.length
+                  ? commentReplies.map(r => {
+                      const canDeleteReply = currentUser &&
+                        (currentUser.id === r.user_id || isAdmin);
+
+                      return `
+                        <p>
+                          <strong>${escapeHtml(authorName(r.user_id))}</strong><br>
+                          ${escapeHtml(r.reply)}
+                          ${canDeleteReply ? `
+                            <br>
+                            <button class="btn danger"
+                              onclick="deleteReply('${r.id}', '${itemId}')">
+                              Supprimer
+                            </button>
+                          ` : ""}
+                        </p>
+                      `;
+                    }).join("")
+                  : "<p>Aucune réponse pour le moment.</p>"
+                }
+
+                <textarea id="reply-text-${c.id}"
+                  placeholder="Répondre à ce commentaire..."></textarea>
+
+                <button class="btn"
+                  onclick="addReply('${c.id}', '${itemId}')">
+                  Répondre
+                </button>
+              </div>
             </div>
           `;
         }).join("")
@@ -1243,6 +1326,55 @@ async function loadComments(itemId) {
       Envoyer le commentaire
     </button>
   `;
+}
+
+async function addReply(commentId, itemId) {
+  const field = document.getElementById("reply-text-" + commentId);
+  const reply = field.value.trim();
+
+  if (!reply) {
+    alert("Écris une réponse avant de l'envoyer.");
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    alert("Vous devez être connecté.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("comment_replies")
+    .insert({
+      comment_id: commentId,
+      user_id: userData.user.id,
+      reply: reply
+    });
+
+  if (error) {
+    alert("Impossible d'envoyer la réponse : " + error.message);
+    return;
+  }
+
+  await loadComments(itemId);
+}
+
+async function deleteReply(replyId, itemId) {
+  if (!confirm("Supprimer cette réponse ?")) return;
+
+  const { error } = await supabaseClient
+    .from("comment_replies")
+    .delete()
+    .eq("id", replyId);
+
+  if (error) {
+    alert("Impossible de supprimer la réponse : " + error.message);
+    return;
+  }
+
+  await loadComments(itemId);
 }
 
 async function deleteComment(commentId, itemId) {
