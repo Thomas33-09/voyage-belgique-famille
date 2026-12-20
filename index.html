@@ -687,6 +687,18 @@ footer a{color:#f0d39f}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// Mémoriser le lien reçu avant l'initialisation de Supabase
+const initialAuthUrl = window.location.href;
+const initialAuthParams = new URL(initialAuthUrl);
+const initialLinkType = new URLSearchParams(
+  initialAuthUrl.split("#")[1] || ""
+).get("type");
+
+let passwordSetupPending =
+  initialAuthParams.searchParams.has("code") ||
+  initialLinkType === "recovery" ||
+  initialLinkType === "invite";
+
 const SUPABASE_URL = "https://nqhqfgulrflqfxlctizx.supabase.co";
 const SUPABASE_KEY = "sb_publishable_goqyxYTpXFVDWSqDUmy6fA_IDyFAVV-";
 
@@ -699,17 +711,6 @@ const authPanel = document.getElementById("authPanel");
 const authMessage = document.getElementById("authMessage");
 const loginForm = document.getElementById("loginForm");
 const newPasswordForm = document.getElementById("newPasswordForm");
-
-let passwordSetupPending = (() => {
-  const params = new URLSearchParams(window.location.search);
-  const linkType = new URLSearchParams(
-    window.location.hash.substring(1)
-  ).get("type");
-
-  return params.has("code") ||
-    linkType === "recovery" ||
-    linkType === "invite";
-})();
 
 async function handleSession(session) {
   if (passwordSetupPending) {
@@ -907,8 +908,11 @@ document.getElementById("savePasswordButton").addEventListener("click", async ()
 
   authMessage.textContent = "Mot de passe enregistré !";
 
-  const { data } = await supabaseClient.auth.getSession();
-  await handleSession(data.session);
+passwordSetupPending = false;
+
+const { data } = await supabaseClient.auth.getSession();
+await handleSession(data.session);
+
 });
 
 document.getElementById("resetButton").addEventListener("click", async () => {
