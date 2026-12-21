@@ -615,24 +615,74 @@ footer a{color:#f0d39f}
  <h2>Budget et dépenses</h2>
  <p class="lead">Un petit outil pour noter les frais du voyage. Les données saisies sont enregistrées dans le navigateur de cet appareil uniquement.</p>
  <div class="grid">
-  <div class="card">
-   <h3>Ajouter une dépense</h3>
-   <label for="expenseName">Dépense</label><input id="expenseName" placeholder="Ex. courses du lundi">
-   <div class="formrow">
-    <div><label for="expenseAmount">Montant (€)</label><input id="expenseAmount" type="number" min="0" step="0.01" placeholder="0.00"></div>
-    <div><label for="expenseWho">Payé par</label><input id="expenseWho" placeholder="Prénom"></div>
-   </div>
-   <label for="expenseCategory">Catégorie</label>
-   <select id="expenseCategory">
-    <option>Hébergement</option><option>Transport</option><option>Repas et courses</option><option>Visites</option><option>Parking</option><option>Autre</option>
-   </select>
-   <div class="actions"><button type="button" class="btn" onclick="addExpense()">Ajouter la dépense</button></div>
+  
+<div class="card">
+  <h3>Ajouter une dépense</h3>
+
+  <label for="expenseName">Dépense</label>
+  <input id="expenseName" placeholder="Ex. : courses du lundi">
+
+  <div class="formrow">
+    <div>
+      <label for="expenseAmount">Montant total (€)</label>
+      <input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="0.00">
+    </div>
+    <div>
+      <label for="expenseDate">Date de la dépense</label>
+      <input id="expenseDate" type="date">
+    </div>
   </div>
-  <div class="card">
+
+  <div class="formrow">
+    <div>
+      <label for="expenseCity">Ville</label>
+      <input id="expenseCity" placeholder="Ex. : Ostende, Bruges, Bruxelles">
+    </div>
+    <div>
+      <label for="expenseCategory">Catégorie</label>
+      <select id="expenseCategory">
+        <option>Hébergement</option>
+        <option>Transport</option>
+        <option>Repas et courses</option>
+        <option>Visites</option>
+        <option>Parking</option>
+        <option>Autre</option>
+      </select>
+    </div>
+  </div>
+
+  <p><strong>Famille ayant payé :</strong> <span id="expensePayerFamily">Chargement...</span></p>
+
+  <h4>Familles participant à cette dépense</h4>
+  <p class="small">Coche les familles qui doivent partager cette dépense.</p>
+
+  <label><input type="checkbox" class="expense-family" value="Bordeaux" checked> Bordeaux</label>
+  <label><input type="checkbox" class="expense-family" value="Loubières" checked> Loubières</label>
+  <label><input type="checkbox" class="expense-family" value="Peyssies" checked> Peyssies</label>
+  <label><input type="checkbox" class="expense-family" value="Boussens" checked> Boussens</label>
+
+  <label for="expenseSplitMode">Mode de répartition</label>
+  <select id="expenseSplitMode">
+    <option value="Equitable">Équitable selon les parts des familles</option>
+    <option value="En parts">En parts personnalisées</option>
+    <option value="Par montants">Par montants personnalisés</option>
+  </select>
+
+  <div id="expenseSplitDetails">
+    <p class="small">Les réglages personnalisés seront affichés ici selon le mode choisi.</p>
+  </div>
+
+  <label for="expenseWho">Précision (facultatif)</label>
+  <input id="expenseWho" placeholder="Ex. : payé avec la carte de ...">
+
+  <div class="actions">
+    <button type="button" class="btn" onclick="addExpense()">Ajouter la dépense</button>
+  </div>
+</div>
    <h3>Suivi des dépenses</h3>
    <div class="stat" id="totalAmount">0,00 €</div>
    <p>Total enregistré</p>
-   <p><strong>Par personne :</strong> <span id="perPerson">0,00 €</span> (division indicative par 12)</p>
+   <p><strong>Comptabilité :</strong> répartition entre les 4 familles</p>
    <p class="small">Le budget prévisionnel global reste à compléter selon vos réservations et dépenses réelles.</p>
    <button class="btn secondary" onclick="exportExpenses()">Exporter les dépenses (CSV)</button>
   </div>
@@ -779,7 +829,7 @@ async function handleSession(session) {
 
   const { data, error } = await supabaseClient
     .from("family_members")
-    .select("user_id, display_name, role")
+    .select("user_id, display_name, role, family_name")
     .eq("user_id", session.user.id)
     .maybeSingle();
 
@@ -790,6 +840,12 @@ async function handleSession(session) {
       "Ce compte n'a pas encore été autorisé dans la famille.";
     return;
   }
+
+currentFamilyMember = data;
+currentFamilyName = data.family_name;
+currentUserRole = data.role;
+
+setupExpenseSplitForm();
 
   authPanel.style.display = "none";
   document.body.classList.remove("auth-locked");
@@ -1042,6 +1098,9 @@ function showPage(id){
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 
 let expenses = [];
+let currentFamilyMember = null;
+let currentFamilyName = null;
+let currentUserRole = null;
 
 function euro(value) {
   return new Intl.NumberFormat("fr-FR", {
@@ -1848,6 +1907,7 @@ async function removeItineraryItem(id) {
   await loadItineraryItems();
 }
 
+
 async function loadExpenses() {
   const { data, error } = await supabaseClient
     .from("expenses")
@@ -1859,25 +1919,101 @@ async function loadExpenses() {
     return;
   }
 
-  expenses = data.map(e => ({
+  expenses = (data || []).map(e => ({
     id: e.id,
     name: e.description,
     amount: Number(e.amount),
     who: e.notes || "",
-    category: e.category || ""
+    category: e.category || "",
+    date: e.expense_date || "",
+    city: e.city || "",
+    familyName: e.family_name || "",
+    splitMode: e.split_mode || "Equitable"
   }));
 
   renderExpenses();
 }
 
+function updateExpenseSplitDetails() {
+  const mode = document.getElementById("expenseSplitMode").value;
+  const container = document.getElementById("expenseSplitDetails");
+
+  const families = Array.from(
+    document.querySelectorAll(".expense-family:checked")
+  ).map(input => input.value);
+
+  if (mode === "Equitable") {
+    container.innerHTML =
+      "<p class='small'>La répartition sera calculée automatiquement selon les parts habituelles des familles.</p>";
+    return;
+  }
+
+  if (mode === "En parts") {
+    container.innerHTML = families.map(family => `
+      <div>
+        <label for="splitShares_${family}">Parts de ${family}</label>
+        <input id="splitShares_${family}" type="number" min="0.01"
+          step="0.01" value="1">
+      </div>
+    `).join("");
+    return;
+  }
+
+  if (mode === "Par montants") {
+    container.innerHTML = families.map(family => `
+      <div>
+        <label for="splitAmount_${family}">Montant à la charge de ${family} (€)</label>
+        <input id="splitAmount_${family}" type="number" min="0"
+          step="0.01" placeholder="0.00">
+      </div>
+    `).join("");
+  }
+}
+
+function setupExpenseSplitForm() {
+  const modeSelect = document.getElementById("expenseSplitMode");
+
+  if (!modeSelect) return;
+
+  modeSelect.addEventListener("change", updateExpenseSplitDetails);
+
+  document.querySelectorAll(".expense-family").forEach(checkbox => {
+    checkbox.addEventListener("change", updateExpenseSplitDetails);
+  });
+
+  updateExpenseSplitDetails();
+
+  const payer = document.getElementById("expensePayerFamily");
+  if (payer) {
+    payer.textContent = currentFamilyName || "Famille non identifiée";
+  }
+}
+
 async function addExpense() {
   const name = document.getElementById("expenseName").value.trim();
   const amount = Number(document.getElementById("expenseAmount").value);
-  const who = document.getElementById("expenseWho").value.trim();
+  const date = document.getElementById("expenseDate").value;
+  const city = document.getElementById("expenseCity").value.trim();
   const category = document.getElementById("expenseCategory").value;
+  const notes = document.getElementById("expenseWho").value.trim();
+  const splitMode = document.getElementById("expenseSplitMode").value;
 
-  if (!name || !amount || amount <= 0) {
-    alert("Indique une dépense et un montant supérieur à zéro.");
+  if (!name || !amount || amount <= 0 || !date || !city) {
+    alert("Complète la dépense, le montant, la date et la ville.");
+    return;
+  }
+
+  if (!currentFamilyName) {
+    alert("Impossible d'identifier la famille du membre connecté.");
+    return;
+  }
+
+  const selectedFamilies = Array.from(
+    document.querySelectorAll(".expense-family:checked")
+  ).map(input => input.value);
+
+  if (!selectedFamilies.length) {
+    alert("Sélectionne au moins une famille participante.");
     return;
   }
 
@@ -1889,29 +2025,136 @@ async function addExpense() {
     return;
   }
 
-  const { error } = await supabaseClient
+  // Récupération des parts habituelles des familles
+  const { data: settings, error: settingsError } = await supabaseClient
+    .from("family_settings")
+    .select("family_name, shares");
+
+  if (settingsError) {
+    alert("Impossible de charger les parts des familles : " + settingsError.message);
+    return;
+  }
+
+  let sharesToSave = [];
+
+  if (splitMode === "Equitable") {
+    sharesToSave = selectedFamilies.map(family => ({
+      family_name: family,
+      shares: Number(settings.find(s => s.family_name === family)?.shares || 1)
+    }));
+  }
+
+  if (splitMode === "En parts") {
+    for (const family of selectedFamilies) {
+      const input = document.getElementById("splitShares_" + family);
+      const shares = Number(input?.value);
+
+      if (!shares || shares <= 0) {
+        alert("Indique un nombre de parts valide pour " + family + ".");
+        return;
+      }
+
+      sharesToSave.push({ family_name: family, shares });
+    }
+  }
+
+  let amounts = [];
+
+  if (splitMode === "Par montants") {
+    for (const family of selectedFamilies) {
+      const input = document.getElementById("splitAmount_" + family);
+      const familyAmount = Number(input?.value);
+
+      if (!input || input.value.trim() === "" || familyAmount < 0) {
+        alert("Indique un montant valide pour " + family + ".");
+        return;
+      }
+
+      amounts.push({ family_name: family, amount_due: familyAmount });
+    }
+
+    const sum = amounts.reduce((total, item) => total + item.amount_due, 0);
+
+    if (Math.abs(sum - amount) > 0.01) {
+      alert("La somme des montants attribués doit correspondre au montant total.");
+      return;
+    }
+
+    sharesToSave = amounts.map(item => ({
+      family_name: item.family_name,
+      shares: 1,
+      amount_due: Math.round(item.amount_due * 100) / 100
+    }));
+  }
+
+  // Enregistrement de la dépense
+  const { data: expense, error } = await supabaseClient
     .from("expenses")
     .insert({
       description: name,
-      amount: amount,
-      category: category,
-      notes: who,
-      expense_date: new Date().toISOString().slice(0, 10),
+      amount,
+      category,
+      notes,
+      expense_date: date,
+      city,
+      family_name: currentFamilyName,
+      split_mode: splitMode,
       paid_by: userData.user.id,
       created_by: userData.user.id
-    });
+    })
+    .select()
+    .single();
 
   if (error) {
-    alert("Impossible d'enregistrer : " + error.message);
+    alert("Impossible d'enregistrer la dépense : " + error.message);
+    return;
+  }
+
+  // Calcul de la répartition pour les modes équitable et en parts
+  if (splitMode !== "Par montants") {
+    const totalShares = sharesToSave.reduce((sum, item) => sum + item.shares, 0);
+    let remainingCents = Math.round(amount * 100);
+
+    sharesToSave = sharesToSave.map((item, index) => {
+      const cents = index === sharesToSave.length - 1
+        ? remainingCents
+        : Math.round(Math.round(amount * 100) * item.shares / totalShares);
+
+      remainingCents -= cents;
+
+      return {
+        expense_id: expense.id,
+        family_name: item.family_name,
+        shares: item.shares,
+        amount_due: cents / 100
+      };
+    });
+  } else {
+    sharesToSave = sharesToSave.map(item => ({
+      ...item,
+      expense_id: expense.id
+    }));
+  }
+
+  const { error: sharesError } = await supabaseClient
+    .from("expense_shares")
+    .insert(sharesToSave);
+
+  if (sharesError) {
+    alert("La dépense est enregistrée, mais la répartition a échoué : " + sharesError.message);
+    await loadExpenses();
     return;
   }
 
   document.getElementById("expenseName").value = "";
   document.getElementById("expenseAmount").value = "";
+  document.getElementById("expenseDate").value = "";
+  document.getElementById("expenseCity").value = "";
   document.getElementById("expenseWho").value = "";
 
   await loadExpenses();
 
+  alert("Dépense et répartition enregistrées !");
 }
 
 async function removeExpense(id) {
@@ -1930,21 +2173,34 @@ async function removeExpense(id) {
   await loadExpenses();
 }
 
+
 function renderExpenses() {
   const rows = document.getElementById("expenseRows");
   const total = expenses.reduce((s, e) => s + e.amount, 0);
 
   document.getElementById("totalAmount").textContent = euro(total);
-  document.getElementById("perPerson").textContent = euro(total / 12);
+  document.getElementById("perPerson").textContent =
+    "Répartition entre les 4 familles";
 
   rows.innerHTML = expenses.length
     ? expenses.map(e =>
       `<tr>
-        <td>${escapeHtml(e.name)}</td>
-        <td>${escapeHtml(e.category)}</td>
-        <td>${escapeHtml(e.who || "—")}</td>
+        <td>
+          <strong>${escapeHtml(e.name)}</strong>
+          <br><small>${escapeHtml(e.date || "Date non renseignée")}</small>
+        </td>
+        <td>
+          ${escapeHtml(e.category)}
+          <br><small>${escapeHtml(e.city || "")}</small>
+        </td>
+        <td>
+          ${escapeHtml(e.who || "—")}
+          <br><small>Famille : ${escapeHtml(e.familyName || "—")}</small>
+        </td>
         <td>${euro(e.amount)}</td>
-        <td><button class="btn danger" onclick="removeExpense('${e.id}')">Supprimer</button></td>
+        <td>
+          <button class="btn danger" onclick="removeExpense('${e.id}')">Supprimer</button>
+        </td>
       </tr>`
     ).join("")
     : '<tr><td colspan="5">Aucune dépense enregistrée.</td></tr>';
@@ -1952,8 +2208,17 @@ function renderExpenses() {
 
 function exportExpenses() {
   const data = [
-    ["Dépense", "Catégorie", "Payé par", "Montant (€)"],
-    ...expenses.map(e => [e.name, e.category, e.who, e.amount])
+    ["Dépense", "Date", "Ville", "Catégorie", "Payé par", "Famille payeuse", "Montant (€)", "Mode de répartition"],
+    ...expenses.map(e => [
+      e.name,
+      e.date,
+      e.city,
+      e.category,
+      e.who,
+      e.familyName,
+      e.amount,
+      e.splitMode
+    ])
   ];
 
   const csv = data.map(r =>
