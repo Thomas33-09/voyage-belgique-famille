@@ -1706,7 +1706,12 @@ async function loadFamilyNotes() {
     return;
   }
 
-  notes.value = data ? data.content : "";
+  const nouveauTexte = data ? data.content : "";
+
+  // Ne pas remplacer le texte pendant que la personne écrit
+  if (document.activeElement !== notes) {
+    notes.value = nouveauTexte;
+  }
 }
 
 async function saveFamilyNotes() {
