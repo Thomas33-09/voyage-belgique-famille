@@ -676,6 +676,53 @@ footer a{color:#f0d39f}
    <p class="small">Ces notes sont partagées avec les membres de la famille et sauvegardées automatiquement.</p>
    <div class="actions"><button class="btn" onclick="copyNotes()">Copier les notes</button><button class="btn secondary" onclick="window.print()">Imprimer le carnet</button></div>
   </div>
+
+<div class="card full" id="familyJournal">
+  <h3>📖 Journal familial – Informations à partager</h3>
+  <p class="lead">
+    Retrouvez ici les informations utiles pour notre séjour.
+    Chacun peut ajouter, modifier ou commenter une fiche.
+  </p>
+
+  <h4>Ajouter une information</h4>
+
+  <div class="reservation-grid">
+    <div>
+      <label for="journalTitle">Titre de l'information</label>
+      <input id="journalTitle" type="text"
+        placeholder="Ex. : Machines à café">
+    </div>
+
+    <div>
+      <label for="journalCategory">Catégorie</label>
+      <select id="journalCategory">
+        <option value="Hébergement">Hébergement</option>
+        <option value="Visites">Visites</option>
+        <option value="Repas">Repas</option>
+        <option value="Transport">Transport</option>
+        <option value="Réservations">Réservations</option>
+        <option value="Enfants">Enfants</option>
+        <option value="Divers">Divers</option>
+      </select>
+    </div>
+
+    <div class="full">
+      <label for="journalContent">Information détaillée</label>
+      <textarea id="journalContent" rows="4"
+        placeholder="Écris ici les informations à partager..."></textarea>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn" onclick="addJournalEntry()">
+      Ajouter au journal
+    </button>
+  </div>
+
+  <h4>Informations enregistrées</h4>
+  <div id="journalRows">Chargement du journal...</div>
+</div>
+
  </div>
 </section>
 </main>
@@ -838,6 +885,42 @@ if (!repliesChannel) {
   await loadChecklist();
 
   await loadFamilyNotes();
+
+await loadJournal();
+
+if (!journalChannel) {
+  journalChannel = supabaseClient
+    .channel("family-journal-live")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "family_journal"
+      },
+      () => loadJournal()
+    )
+    .subscribe();
+}
+
+if (!journalCommentsChannel) {
+  journalCommentsChannel = supabaseClient
+    .channel("family-journal-comments-live")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "family_journal_comments"
+      },
+      () => {
+        journalEntries.forEach(entry =>
+          loadJournalComments(entry.id)
+        );
+      }
+    )
+    .subscribe();
+}
 
 if (!notesChannel) {
   notesChannel = supabaseClient
@@ -1092,6 +1175,276 @@ async function removeReservation(id) {
   }
 
   await loadReservations();
+}
+
+
+let journalEntries = [];
+let journalChannel = null;
+let journalCommentsChannel = null;
+
+async function loadJournal() {
+  const rows = document.getElementById("journalRows");
+
+  const { data, error } = await supabaseClient
+    .from("family_journal")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    rows.textContent = "Erreur de chargement : " + error.message;
+    return;
+  }
+
+  journalEntries = data || [];
+  renderJournal();
+journalEntries.forEach(entry => loadJournalComments(entry.id));
+}
+
+async function addJournalEntry() {
+  const title = document.getElementById("journalTitle").value.trim();
+  const category = document.getElementById("journalCategory").value;
+  const content = document.getElementById("journalContent").value.trim();
+
+  if (!title || !content) {
+    alert("Indique un titre et une information.");
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    alert("Vous devez être connecté.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("family_journal")
+    .insert({
+      title: title,
+      category: category,
+      content: content,
+      created_by: userData.user.id
+    });
+
+  if (error) {
+    alert("Impossible d'enregistrer : " + error.message);
+    return;
+  }
+
+  document.getElementById("journalTitle").value = "";
+  document.getElementById("journalContent").value = "";
+
+  await loadJournal();
+}
+
+function renderJournal() {
+  const rows = document.getElementById("journalRows");
+
+  rows.innerHTML = journalEntries.length
+    ? journalEntries.map(entry => `
+      <div class="notice">
+        <strong>${escapeHtml(entry.title)}</strong>
+        <span class="badge">${escapeHtml(entry.category)}</span>
+        <p>${escapeHtml(entry.content).replace(/\n/g, "<br>")}</p>
+        <small>Publié le ${new Date(entry.created_at).toLocaleDateString("fr-FR")}</small>
+        <div class="actions">
+          <button class="btn" onclick="editJournalEntry('${entry.id}')">Modifier</button>
+          <button class="btn danger" onclick="deleteJournalEntry('${entry.id}')">Supprimer</button>
+        </div>
+        <div id="journal-comments-${entry.id}">
+  Chargement des commentaires...
+</div>
+      </div>
+    `).join("")
+    : "Aucune information dans le journal pour le moment.";
+}
+
+
+async function editJournalEntry(id) {
+  const entry = journalEntries.find(e => e.id === id);
+  if (!entry) return;
+
+  const title = prompt("Titre :", entry.title);
+  if (title === null) return;
+
+  const category = prompt(
+    "Catégorie (Hébergement, Visites, Repas, Transport, Réservations, Enfants, Divers) :",
+    entry.category
+  );
+  if (category === null) return;
+
+  const content = prompt("Information :", entry.content);
+  if (content === null) return;
+
+  if (!title.trim() || !content.trim()) {
+    alert("Le titre et l'information sont obligatoires.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("family_journal")
+    .update({
+      title: title.trim(),
+      category: category.trim(),
+      content: content.trim(),
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", id);
+
+  if (error) {
+    alert("Modification impossible : " + error.message);
+    return;
+  }
+
+  await loadJournal();
+  alert("Information modifiée !");
+}
+
+async function deleteJournalEntry(id) {
+  if (!confirm("Supprimer définitivement cette information et ses commentaires ?")) {
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("family_journal")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Suppression impossible : " + error.message);
+    return;
+  }
+
+  await loadJournal();
+}
+
+async function loadJournalComments(entryId) {
+  const container = document.getElementById("journal-comments-" + entryId);
+  if (!container) return;
+
+  const { data: comments, error } = await supabaseClient
+    .from("family_journal_comments")
+    .select("*")
+    .eq("journal_id", entryId)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    container.textContent = "Erreur commentaires : " + error.message;
+    return;
+  }
+
+  const { data: userData } = await supabaseClient.auth.getUser();
+  const currentUser = userData?.user;
+
+  const { data: members } = await supabaseClient
+    .from("family_members")
+    .select("user_id, display_name, role");
+
+  const memberMap = Object.fromEntries(
+    (members || []).map(m => [m.user_id, m.display_name])
+  );
+
+  const currentMember = (members || []).find(
+    m => m.user_id === currentUser?.id
+  );
+  const isAdmin = currentMember?.role === "admin";
+
+  container.innerHTML = `
+    <h4>Commentaires</h4>
+    ${comments.length ? comments.map(c => `
+      <div class="notice">
+        <strong>${escapeHtml(memberMap[c.user_id] || "Membre de la famille")}</strong>
+        <small>${new Date(c.created_at).toLocaleString("fr-FR")}</small>
+        <p>${escapeHtml(c.comment).replace(/\n/g, "<br>")}</p>
+        ${(c.user_id === currentUser?.id || isAdmin) ? `
+          <div class="actions">
+            <button class="btn" onclick="editJournalComment('${c.id}', '${entryId}')">Modifier</button>
+            <button class="btn danger" onclick="deleteJournalComment('${c.id}', '${entryId}')">Supprimer</button>
+          </div>
+        ` : ""}
+      </div>
+    `).join("") : "<p>Aucun commentaire pour le moment.</p>"}
+
+    <textarea id="journal-comment-input-${entryId}" rows="2"
+      placeholder="Ajouter un commentaire..."></textarea>
+    <button class="btn" onclick="addJournalComment('${entryId}')">Envoyer</button>
+  `;
+}
+
+async function addJournalComment(entryId) {
+  const input = document.getElementById("journal-comment-input-" + entryId);
+  const comment = input.value.trim();
+
+  if (!comment) {
+    alert("Écris un commentaire avant de l'envoyer.");
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    alert("Vous devez être connecté.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("family_journal_comments")
+    .insert({
+      journal_id: entryId,
+      user_id: userData.user.id,
+      comment: comment
+    });
+
+  if (error) {
+    alert("Impossible d'envoyer le commentaire : " + error.message);
+    return;
+  }
+
+  await loadJournalComments(entryId);
+}
+
+async function editJournalComment(commentId, entryId) {
+  const nouveauCommentaire = prompt("Modifier le commentaire :");
+
+  if (nouveauCommentaire === null) return;
+
+  if (!nouveauCommentaire.trim()) {
+    alert("Le commentaire ne peut pas être vide.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("family_journal_comments")
+    .update({
+      comment: nouveauCommentaire.trim(),
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", commentId);
+
+  if (error) {
+    alert("Modification impossible : " + error.message);
+    return;
+  }
+
+  await loadJournalComments(entryId);
+}
+
+async function deleteJournalComment(commentId, entryId) {
+  if (!confirm("Supprimer ce commentaire ?")) return;
+
+  const { error } = await supabaseClient
+    .from("family_journal_comments")
+    .delete()
+    .eq("id", commentId);
+
+  if (error) {
+    alert("Suppression impossible : " + error.message);
+    return;
+  }
+
+  await loadJournalComments(entryId);
 }
 
 let itineraryItems = [];
