@@ -692,6 +692,11 @@ footer a{color:#f0d39f}
   <div id="familyAccounting">
     Calcul de la comptabilité...
   </div>
+<h4>Qui rembourse qui ?</h4>
+<p class="small">Proposition de remboursements pour équilibrer les comptes entre les familles.</p>
+<div id="familySettlements">
+  Calcul des remboursements...
+</div>
 </div>
   <div class="card full">
    <h3>Journal des dépenses</h3>
@@ -1995,7 +2000,7 @@ async function loadFamilyAccounting() {
       balance: paid - due
     };
   });
-
+  calculateFamilySettlements(accounting);
   container.innerHTML = `
     <table>
       <thead>
@@ -2022,6 +2027,73 @@ async function loadFamilyAccounting() {
         `).join("")}
       </tbody>
     </table>
+  `;
+}
+
+function calculateFamilySettlements(accounting) {
+  const debtors = accounting
+    .filter(item => item.balance < -0.01)
+    .map(item => ({
+      family: item.family,
+      amount: Math.round(Math.abs(item.balance) * 100)
+    }));
+
+  const creditors = accounting
+    .filter(item => item.balance > 0.01)
+    .map(item => ({
+      family: item.family,
+      amount: Math.round(item.balance * 100)
+    }));
+
+  const transfers = [];
+
+  let i = 0;
+  let j = 0;
+
+  while (i < debtors.length && j < creditors.length) {
+    const amount = Math.min(debtors[i].amount, creditors[j].amount);
+
+    transfers.push({
+      from: debtors[i].family,
+      to: creditors[j].family,
+      amount: amount / 100
+    });
+
+    debtors[i].amount -= amount;
+    creditors[j].amount -= amount;
+
+    if (debtors[i].amount === 0) i++;
+    if (creditors[j].amount === 0) j++;
+  }
+
+  const container = document.getElementById("familySettlements");
+
+  if (!transfers.length) {
+    container.innerHTML = "<p>Aucun remboursement nécessaire : les comptes sont équilibrés.</p>";
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Famille qui rembourse</th>
+            <th>Famille qui reçoit</th>
+            <th>Montant</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${transfers.map(t => `
+            <tr>
+              <td>${escapeHtml(t.from)}</td>
+              <td>${escapeHtml(t.to)}</td>
+              <td><strong>${euro(t.amount)}</strong></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
   `;
 }
 
