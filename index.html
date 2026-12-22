@@ -1952,6 +1952,77 @@ async function loadExpenses() {
   }));
 
   renderExpenses();
+  await loadFamilyAccounting();
+
+}
+
+async function loadFamilyAccounting() {
+  const container = document.getElementById("familyAccounting");
+
+  const { data: expensesData, error: expensesError } = await supabaseClient
+    .from("expenses")
+    .select("id, family_name, amount, city");
+
+  if (expensesError) {
+    container.textContent = "Erreur : " + expensesError.message;
+    return;
+  }
+
+  const { data: sharesData, error: sharesError } = await supabaseClient
+    .from("expense_shares")
+    .select("expense_id, family_name, amount_due");
+
+  if (sharesError) {
+    container.textContent = "Erreur : " + sharesError.message;
+    return;
+  }
+
+  const families = ["Bordeaux", "Loubières", "Peyssies", "Boussens"];
+
+  const accounting = families.map(family => {
+    const paid = (expensesData || [])
+      .filter(e => e.family_name === family)
+      .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+    const due = (sharesData || [])
+      .filter(s => s.family_name === family)
+      .reduce((sum, s) => sum + Number(s.amount_due || 0), 0);
+
+    return {
+      family,
+      paid,
+      due,
+      balance: paid - due
+    };
+  });
+
+  container.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Famille</th>
+          <th>Payé</th>
+          <th>Part due</th>
+          <th>Solde</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${accounting.map(item => `
+          <tr>
+            <td><strong>${escapeHtml(item.family)}</strong></td>
+            <td>${euro(item.paid)}</td>
+            <td>${euro(item.due)}</td>
+            <td>${item.balance > 0
+              ? "À recevoir : " + euro(item.balance)
+              : item.balance < 0
+                ? "À rembourser : " + euro(Math.abs(item.balance))
+                : "À l'équilibre"}
+            </td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
 }
 
 function updateExpenseSplitDetails() {
