@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -138,6 +137,67 @@ footer a{color:#f0d39f}
   }
 }</style>
 <style>
+:root{
+  --green:#263f57;--green2:#45647b;--cream:#f3eee5;
+  --gold:#b89562;--ink:#283744;--muted:#71808a;
+  --white:#fff;--line:#e6ded1;--red:#a84e40;
+  --shadow:0 14px 38px rgba(38,63,87,.09);
+}
+body{background:#f3eee5;color:#283744;font-family:Georgia,"Times New Roman",serif}
+header{background:linear-gradient(120deg,#20384f,#38566d);padding:27px 22px 25px;border-bottom:4px solid #b89562}
+header .top{max-width:1180px}
+header .eyebrow{color:#d9c29d;letter-spacing:2.4px}
+header h1{font-size:clamp(2rem,4.6vw,3.55rem);letter-spacing:.01em}
+header p{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#e5e9ec;max-width:720px}
+.meta .pill{border-color:#ffffff55;background:#ffffff0b}
+nav{background:rgba(250,248,243,.97);backdrop-filter:blur(12px);border-bottom:1px solid #e1d8ca}
+.navinner{max-width:1180px;padding-top:10px;padding-bottom:10px}
+nav button{font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:.88rem;color:#637381}
+nav button.active,nav button:hover{background:#e8e0d3;color:#263f57}
+main{max-width:1180px;margin:32px auto;padding-bottom:76px}
+h2,h3{color:#263f57}
+.card{border:1px solid #e6ded1;border-radius:20px;box-shadow:0 12px 32px rgba(38,63,87,.07);padding:22px}
+.card p{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#586873}
+.hero-card{background:linear-gradient(135deg,#263f57,#3b5c73);border-radius:20px}
+.hero-card p{color:#e6edf0}
+.btn{background:#263f57;border-radius:999px;padding:10px 17px;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.btn.gold{background:#c5a36d;color:#243746}
+.btn.secondary{background:#e9e2d7;color:#263f57}
+.stat{color:#b89562}
+.tag{background:#f0e9dd;color:#45647b}
+.notice{background:#faf4e9}
+footer{background:#263f57;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.home-hero{position:relative;min-height:440px;border-radius:24px;overflow:hidden;background:#263f57;box-shadow:0 20px 48px rgba(31,51,68,.18)}
+.home-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 52%}
+.home-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,34,49,.78),rgba(17,34,49,.28) 65%,rgba(17,34,49,.08))}
+.home-hero-copy{position:absolute;z-index:1;left:clamp(22px,5vw,62px);bottom:clamp(26px,5vw,58px);max-width:650px;color:white}
+.home-hero-copy .eyebrow{color:#e5cfaa}
+.home-hero-copy h2{color:white;font-size:clamp(2.4rem,5.5vw,4.4rem);line-height:1.04;margin:12px 0 14px;font-weight:500}
+.home-hero-copy p{color:#f2f1ed;font:1rem/1.6 system-ui,-apple-system,Segoe UI,sans-serif;margin:0}
+.home-image-credit{font: .76rem system-ui,-apple-system,Segoe UI,sans-serif;color:#7b858b;text-align:right;margin:9px 4px 23px}
+.home-image-credit a{color:#526b80}
+.home-intro{display:grid;grid-template-columns:1.4fr .8fr;gap:22px;align-items:stretch;margin:8px 0 24px}
+.home-intro-main,.home-facts{background:#fff;border:1px solid #e6ded1;border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+.home-intro-main .eyebrow{color:#a18152}
+.home-intro-main h2{font-size:clamp(1.7rem,3vw,2.25rem);margin:8px 0}
+.home-intro-main p,.home-facts p{font: .96rem/1.65 system-ui,-apple-system,Segoe UI,sans-serif;color:#586873}
+.home-facts{background:#e9e2d7;display:flex;flex-direction:column;justify-content:center}
+.home-fact-number{font-size:2.2rem;color:#263f57;line-height:1.1}
+.home-facts strong{color:#263f57}
+.home-section-title{font-size:1.8rem;margin:28px 0 14px}
+.home-city{background:#fff;border:1px solid #e6ded1;border-radius:17px;padding:18px;min-height:142px;box-shadow:0 8px 22px rgba(38,63,87,.05)}
+.home-city .city-kicker{font:700 .72rem system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#a18152}
+.home-city h3{margin:7px 0;font-size:1.2rem}
+.home-city p{font: .88rem/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:#62717b;margin:0}
+@media(max-width:720px){
+ main{margin:20px auto}
+ .home-hero{min-height:390px}
+ .home-hero-copy{right:22px}
+ .home-intro{grid-template-columns:1fr}
+ .home-city{min-height:0}
+}
+</style>
+<style>
   body.auth-locked header,
   body.auth-locked nav,
   body.auth-locked main,
@@ -213,51 +273,73 @@ footer a{color:#f0d39f}
 
 <main>
 <section class="page active" id="accueil">
- <div class="grid">
-  <div class="hero-card" style="grid-column:span 8">
-   <div class="eyebrow">Notre voyage en famille</div>
-   <h2>Sept jours de découvertes et de moments ensemble</h2>
-   <p>Une base à Bruxelles, puis quelques jours à Ostende pour rayonner vers Gand et Bruges. Un programme équilibré entre patrimoine, balades, gourmandises et fêtes de fin d'année.</p>
+ <div class="home-hero">
+  <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Canal_in_Bruges.jpg/1280px-Canal_in_Bruges.jpg"
+       alt="Canal et maisons historiques au bord de l'eau à Bruges, en Belgique" fetchpriority="high">
+  <div class="home-hero-copy">
+   <div class="eyebrow">Carnet de voyage familial · Hiver 2026</div>
+   <h2>La Belgique,<br>au fil de l'hiver</h2>
+   <p>Une parenthèse à douze, entre villes de caractère, lumières de fête et grand air de la mer du Nord.</p>
    <div class="actions">
-    <button class="btn gold" onclick="showPage('programme')">Voir le programme</button>
-    <a class="btn secondary" href="https://www.google.com/maps/dir/Bruxelles/Ostende/Gand/Bruges/" target="_blank" rel="noopener">Ouvrir l'itinéraire général ↗</a>
+    <button class="btn gold" onclick="showPage('programme')">Découvrir le programme</button>
+    <a class="btn secondary" href="https://www.google.com/maps/dir/Bruxelles/Ostende/Gand/Bruges/" target="_blank" rel="noopener">Voir l'itinéraire</a>
    </div>
   </div>
-  <div class="card" style="grid-column:span 4">
-   <h3>Le groupe</h3>
-   <div class="stat">12</div>
-   <p>8 adultes et 4 enfants : 5, 7, 10 et 13 ans.</p>
-   <p><strong>Transport :</strong> un van 9 places et une voiture.</p>
-   <p><strong>Rythme :</strong> visites en famille, pauses et marche adaptée.</p>
+ </div>
+ <p class="home-image-credit">Photographie : <a href="https://commons.wikimedia.org/wiki/File:Canal_in_Bruges.jpg" target="_blank" rel="noopener">Yair Haklai / Wikimedia Commons</a> · Licence <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
+
+ <div class="home-intro">
+  <div class="home-intro-main">
+   <div class="eyebrow">26 décembre 2026 — 1er janvier 2027</div>
+   <h2>Sept jours pour découvrir, partager et se retrouver.</h2>
+   <p>De Bruxelles à Ostende, avec des escapades à Gand et Bruges : un programme mêlant patrimoine, balades, gourmandises et fêtes de fin d'année. Un carnet commun pour préparer le voyage, garder les informations utiles et profiter pleinement de chaque étape.</p>
+   <div class="actions"><span class="tag">7 jours · 6 nuits</span><span class="tag">12 voyageurs</span><span class="tag">2 véhicules</span></div>
   </div>
-  <div class="card third">
+  <div class="home-facts">
+   <div class="eyebrow">Le voyage en quelques repères</div>
+   <div class="home-fact-number">12</div>
+   <p><strong>voyageurs</strong> · 8 adultes et 4 enfants</p>
+   <p><strong>Transport :</strong> un van et une voiture.</p>
+   <p><strong>Esprit :</strong> des visites en famille, des pauses et un rythme adapté à chacun.</p>
+  </div>
+ </div>
+
+ <h2 class="home-section-title">Les quatre escales du voyage</h2>
+ <div class="grid">
+  <div class="home-city" style="grid-column:span 3">
+   <div class="city-kicker">L'élégance urbaine</div><h3>Bruxelles</h3>
+   <p>Grand-Place, Atomium, galeries couvertes et ambiance des Plaisirs d'hiver.</p>
+  </div>
+  <div class="home-city" style="grid-column:span 3">
+   <div class="city-kicker">L'air du large</div><h3>Ostende</h3>
+   <p>Promenade maritime, patrimoine de la côte et horizon de la mer du Nord.</p>
+  </div>
+  <div class="home-city" style="grid-column:span 3">
+   <div class="city-kicker">Le charme flamand</div><h3>Gand</h3>
+   <p>Château des Comtes, quais historiques et lumières des Winterfeesten.</p>
+  </div>
+  <div class="home-city" style="grid-column:span 3">
+   <div class="city-kicker">La carte postale</div><h3>Bruges</h3>
+   <p>Canaux, beffroi, ruelles anciennes et parcours Winter Glow.</p>
+  </div>
+ </div>
+
+ <h2 class="home-section-title">Nos points de repère</h2>
+ <div class="grid">
+  <div class="card">
    <h3>Notre base à Bruxelles</h3>
    <p>Accueil réparti entre un hébergement chez des proches pour 8 personnes et une location périphérique pour 4.</p>
    <span class="tag">26–28 décembre</span>
   </div>
-  <div class="card third">
+  <div class="card">
    <h3>Notre base à Ostende</h3>
-   <p>Location à Ostende. Accès à partir de 16h le lundi 28 décembre. Adresse communiquée uniquement aux participants.</p>
+   <p>Location à Ostende. Accès à partir de 16h le lundi 28 décembre.</p>
    <span class="tag">28 décembre – 1er janvier</span>
-  </div>
-  <div class="card third">
-   <h3>Le fil conducteur</h3>
-   <p>Bruxelles, Ostende, Gand, Bruges. Anvers et Liège restent dans notre carnet d'idées pour une autre escapade.</p>
-   <span class="tag">Patrimoine & gourmandises</span>
-  </div>
-  <div class="card full">
-   <h3>Les temps forts</h3>
-   <div class="grid">
-    <div class="item" style="grid-column:span 3"><strong>Bruxelles</strong><p>Atomium, Grand-Place et Plaisirs d'hiver.</p></div>
-    <div class="item" style="grid-column:span 3"><strong>Ostende</strong><p>Promenade maritime, Mercator et Amandine.</p></div>
-    <div class="item" style="grid-column:span 3"><strong>Gand</strong><p>Château des Comtes, quais et Winterfeesten.</p></div>
-    <div class="item" style="grid-column:span 3"><strong>Bruges</strong><p>Beffroi, canaux et Winter Glow.</p></div>
-   </div>
   </div>
   <div class="card full">
    <h3>À retenir avant le départ</h3>
    <div class="notice warning"><strong>Horaires et tarifs :</strong> les informations de fêtes de fin d'année peuvent changer. Vérifier les ouvertures, les réservations et les conditions de stationnement directement auprès des établissements avant chaque visite.</div>
-   <p class="small">Ce site est un carnet de préparation. Les liens cartographiques ouvrent des recherches d'itinéraires ; les temps de trajet sont indicatifs et dépendent du trafic et des conditions météo.</p>
+   <p class="small">Ce carnet rassemble les informations de préparation. Les temps de trajet restent indicatifs et dépendent du trafic et des conditions météo.</p>
   </div>
  </div>
 </section>
@@ -613,7 +695,7 @@ footer a{color:#f0d39f}
 
 <section class="page" id="budget">
  <h2>Budget et dépenses</h2>
- <p class="lead">Un petit outil pour noter les frais du voyage. Les données saisies sont enregistrées dans le navigateur de cet appareil uniquement.</p>
+ <p class="lead">Un petit outil pour noter les frais du voyage. Les dépenses et leur répartition sont partagées entre les membres de la famille.</p>
  <div class="grid">
   
 <div class="card full">
@@ -729,7 +811,7 @@ footer a{color:#f0d39f}
 
 <section class="page" id="checklist">
  <h2>La préparation du voyage</h2>
- <p class="lead">Cochez les tâches au fur et à mesure. Les coches sont conservées sur cet appareil.</p>
+ <p class="lead">Cochez les tâches au fur et à mesure. Les coches sont partagées avec les membres de la famille.</p>
  <div class="grid">
   <div class="card">
    <h3>Avant le départ</h3>
