@@ -616,7 +616,7 @@ footer a{color:#f0d39f}
  <p class="lead">Un petit outil pour noter les frais du voyage. Les données saisies sont enregistrées dans le navigateur de cet appareil uniquement.</p>
  <div class="grid">
   
-<div class="card">
+<div class="card full">
   <h3>Ajouter une dépense</h3>
 
   <label for="expenseName">Dépense</label>
@@ -679,13 +679,20 @@ footer a{color:#f0d39f}
     <button type="button" class="btn" onclick="addExpense()">Ajouter la dépense</button>
   </div>
 </div>
+<div class="card">
    <h3>Suivi des dépenses</h3>
    <div class="stat" id="totalAmount">0,00 €</div>
    <p>Total enregistré</p>
-   <p><strong>Comptabilité :</strong> répartition entre les 4 familles</p>
    <p class="small">Le budget prévisionnel global reste à compléter selon vos réservations et dépenses réelles.</p>
    <button class="btn secondary" onclick="exportExpenses()">Exporter les dépenses (CSV)</button>
   </div>
+<div class="card">
+  <h3>Comptabilité des familles</h3>
+  <p class="small">Bilan des dépenses payées et des parts dues par chaque famille.</p>
+  <div id="familyAccounting">
+    Calcul de la comptabilité...
+  </div>
+</div>
   <div class="card full">
    <h3>Journal des dépenses</h3>
    <div class="tablewrap">
