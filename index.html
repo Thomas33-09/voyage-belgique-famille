@@ -362,6 +362,79 @@ tr:last-child td{border-bottom:0}
   *,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
 
+
+.photo-credits{font-size:.72rem;color:#7a858b;line-height:1.5;margin:-15px 2px 22px}
+.photo-credits a{color:#667c8b}
+/* ===== Carnet de voyage illustré : photographies, vignettes et esquisses ===== */
+.photo-ribbon,.city-gallery{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+  margin:20px 0 26px
+}
+.photo-ribbon figure,.city-gallery figure{
+  margin:0;position:relative;overflow:hidden;border-radius:16px;
+  background:#e9e2d7;border:1px solid #e1d7c8;box-shadow:0 7px 20px rgba(38,63,87,.08)
+}
+.photo-ribbon img,.city-gallery img{
+  display:block;width:100%;height:145px;object-fit:cover;transition:transform .35s ease
+}
+.photo-ribbon figure:hover img,.city-gallery figure:hover img{transform:scale(1.035)}
+.photo-ribbon figcaption,.city-gallery figcaption{
+  padding:8px 11px;background:#fffaf2;color:#435b6c;
+  font:600 .82rem Georgia,serif;letter-spacing:.02em
+}
+.city-gallery figure{border-radius:18px}
+.city-gallery img{height:170px}
+.sketch-strip{
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
+  margin:20px 0 25px;padding:15px 18px;
+  background:linear-gradient(115deg,#fbf8f0,#f1ece2);
+  border:1px solid #e4dacb;border-radius:17px;
+  box-shadow:inset 0 1px 0 #fff,0 7px 18px rgba(38,63,87,.045)
+}
+.sketch-item{
+  min-width:90px;flex:1;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:4px;padding:4px 8px;text-align:center
+}
+.sketch-item span{
+  display:grid;place-items:center;width:45px;height:45px;border-radius:50%;
+  background:#fffdf8;border:1px dashed #cbb994;
+  font-size:1.55rem;filter:saturate(.78);
+  box-shadow:2px 3px 0 rgba(183,153,105,.12)
+}
+.sketch-svg{width:43px;height:43px;fill:none;stroke:#45647b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(1px 2px 0 rgba(184,149,98,.16))}
+.sketch-item small{
+  color:#657582;font:600 .72rem system-ui,-apple-system,sans-serif
+}
+.city-photo{
+  display:block;width:calc(100% + 44px);max-width:none;height:190px;
+  object-fit:cover;margin:-22px -22px 18px;border-radius:18px 18px 0 0
+}
+.city-card-photo{padding-top:22px}
+.home-city{overflow:hidden;padding:0 0 17px}
+.home-city-photo{
+  width:100%;height:115px;display:block;object-fit:cover;margin-bottom:13px;
+  border-radius:16px 16px 0 0
+}
+.home-city .city-kicker,.home-city h3,.home-city p{margin-left:17px;margin-right:17px}
+.home-city h3{margin-top:5px}
+#programme .photo-ribbon{margin-top:18px}
+#programme .day{background:linear-gradient(90deg,rgba(255,255,255,.55),transparent);border-radius:0 12px 12px 0}
+#adresses>.grid{margin-top:8px}
+#adresses .sketch-strip{margin-bottom:24px}
+#pratique .sketch-strip,#reservations .sketch-strip,#budget .sketch-strip,#checklist .sketch-strip{max-width:950px}
+#reservations .card{background-image:radial-gradient(circle at 97% 4%,rgba(197,163,109,.12),transparent 25%)}
+#budget .card:nth-child(2){background-image:linear-gradient(145deg,#fff,#f4eee3)}
+#checklist .card:first-child,#checklist .card:nth-child(2){background-image:linear-gradient(145deg,#fff,#fbf8f1)}
+@media(max-width:720px){
+ .photo-ribbon,.city-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .photo-ribbon img{height:112px}.city-gallery img{height:125px}
+ .sketch-strip{justify-content:center;padding:12px 8px;gap:5px}
+ .sketch-item{min-width:76px;flex:0 0 29%}
+ .city-photo{width:calc(100% + 36px);margin:-18px -18px 15px;height:160px}
+ .home-city{padding-bottom:14px}
+}
+@media(prefers-reduced-motion:reduce){.photo-ribbon img,.city-gallery img{transition:none}}
+
 </style>
 </head>
 <body class="auth-locked">
@@ -447,7 +520,11 @@ tr:last-child td{border-bottom:0}
  <h2 class="home-section-title">Les quatre escales du voyage</h2>
  <div class="grid">
   <div class="home-city" style="grid-column:span 3">
-   <div class="city-kicker">L'élégance urbaine</div><h3>Bruxelles</h3>
+   <img class="home-city-photo" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Canal_in_Bruges.jpg/1280px-Canal_in_Bruges.jpg" alt="Canal de Bruges" loading="lazy">
+    <img class="home-city-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Graslei_Ghent.jpg/1280px-Graslei_Ghent.jpg" alt="Maisons historiques du Graslei à Gand" loading="lazy">
+    <img class="home-city-photo" src="https://upload.wikimedia.org/wikipedia/commons/8/87/Oostende_Albert_I-Promenade_R03.jpg" alt="Promenade maritime à Ostende" loading="lazy">
+    <img class="home-city-photo" src="https://www.visit.brussels/content/dam/visitbrussels/images/b2c/plan-your-trip/bureaux-d%27informations-touristiques/Grand-Place%20-%20Grote%20Markt%20-%20hotel%20de%20ville%20-%20stadhuis_JPR4879-Modifier_JPR4884-Modifier_%C2%A9%20visit.brussels%20-%20Jean-Paul%20Remy.jpg/jcr%3Acontent/renditions/cq5dam.zoom.2048.2048.jpeg" alt="Grand-Place de Bruxelles" loading="lazy">
+    <div class="city-kicker">L'élégance urbaine</div><h3>Bruxelles</h3>
    <p>Grand-Place, Atomium, galeries couvertes et ambiance des Plaisirs d'hiver.</p>
   </div>
   <div class="home-city" style="grid-column:span 3">
@@ -487,6 +564,7 @@ tr:last-child td{border-bottom:0}
 <section class="page" id="programme">
  <h2>Le programme jour par jour</h2>
  <p class="lead">Un rythme volontairement souple pour profiter des villes sans épuiser le groupe.</p>
+<div class="photo-ribbon" aria-label="Les quatre escales du voyage"><figure><img src="https://www.visit.brussels/content/dam/visitbrussels/images/b2c/plan-your-trip/bureaux-d%27informations-touristiques/Grand-Place%20-%20Grote%20Markt%20-%20hotel%20de%20ville%20-%20stadhuis_JPR4879-Modifier_JPR4884-Modifier_%C2%A9%20visit.brussels%20-%20Jean-Paul%20Remy.jpg/jcr%3Acontent/renditions/cq5dam.zoom.2048.2048.jpeg" alt="Grand-Place de Bruxelles"><figcaption>Bruxelles</figcaption></figure><figure><img src="https://upload.wikimedia.org/wikipedia/commons/8/87/Oostende_Albert_I-Promenade_R03.jpg" alt="Promenade du front de mer à Ostende"><figcaption>Ostende</figcaption></figure><figure><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Graslei_Ghent.jpg/1280px-Graslei_Ghent.jpg" alt="Maisons historiques du Graslei à Gand"><figcaption>Gand</figcaption></figure><figure><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Canal_in_Bruges.jpg/1280px-Canal_in_Bruges.jpg" alt="Canal et maisons anciennes de Bruges"><figcaption>Bruges</figcaption></figure></div>
 
  <div class="card full">
   <div class="day">
@@ -605,9 +683,16 @@ tr:last-child td{border-bottom:0}
 <section class="page" id="villes">
  <h2>Nos villes et nos découvertes</h2>
  <p class="lead">Les étapes prévues et les idées conservées dans le carnet pour une prochaine visite.</p>
+<div class="city-gallery"><figure><img src="https://www.visit.brussels/content/dam/visitbrussels/images/b2c/plan-your-trip/bureaux-d%27informations-touristiques/Grand-Place%20-%20Grote%20Markt%20-%20hotel%20de%20ville%20-%20stadhuis_JPR4879-Modifier_JPR4884-Modifier_%C2%A9%20visit.brussels%20-%20Jean-Paul%20Remy.jpg/jcr%3Acontent/renditions/cq5dam.zoom.2048.2048.jpeg" alt="Grand-Place de Bruxelles"><figcaption>Bruxelles · patrimoine</figcaption></figure><figure><img src="https://upload.wikimedia.org/wikipedia/commons/8/87/Oostende_Albert_I-Promenade_R03.jpg" alt="Front de mer d’Ostende"><figcaption>Ostende · grand air</figcaption></figure><figure><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Graslei_Ghent.jpg/1280px-Graslei_Ghent.jpg" alt="Quais du Graslei à Gand"><figcaption>Gand · charme flamand</figcaption></figure><figure><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Canal_in_Bruges.jpg/1280px-Canal_in_Bruges.jpg" alt="Canal de Bruges"><figcaption>Bruges · carte postale</figcaption></figure></div>
+ <p class="photo-credits">Photographies : Grand-Place, © Jean-Paul Remy / Visit Brussels ·
+ <a href="https://commons.wikimedia.org/wiki/File:Oostende_Albert_I-Promenade_R03.jpg" target="_blank" rel="noopener">Ostende, Marc Ryckaert</a> ·
+ <a href="https://commons.wikimedia.org/wiki/File:Graslei_Ghent.jpg" target="_blank" rel="noopener">Gand, Martinvl</a> ·
+ <a href="https://commons.wikimedia.org/wiki/File:Canal_in_Bruges.jpg" target="_blank" rel="noopener">Bruges, Yair Haklai</a>.
+ Images Wikimedia sous licence CC BY-SA 4.0 lorsque précisé.</p>
  <div class="grid">
-  <div class="card">
-   <h3>Bruxelles</h3>
+  <div class="card city-card-photo">
+    <img class="city-photo" src="https://www.visit.brussels/content/dam/visitbrussels/images/b2c/plan-your-trip/bureaux-d%27informations-touristiques/Grand-Place%20-%20Grote%20Markt%20-%20hotel%20de%20ville%20-%20stadhuis_JPR4879-Modifier_JPR4884-Modifier_%C2%A9%20visit.brussels%20-%20Jean-Paul%20Remy.jpg/jcr%3Acontent/renditions/cq5dam.zoom.2048.2048.jpeg" alt="Grand-Place de Bruxelles" loading="lazy">
+    <h3>Bruxelles</h3>
    <p>Capitale animée, patrimoine, galeries couvertes et gourmandises.</p>
    <ul class="clean">
     <li>Atomium et parc du Heysel</li><li>Grand-Place et Galeries Royales</li>
@@ -617,8 +702,9 @@ tr:last-child td{border-bottom:0}
    </ul>
    <a class="btn secondary" href="https://www.google.com/maps/search/visites+touristiques+Bruxelles/" target="_blank" rel="noopener">Explorer Bruxelles ↗</a>
   </div>
-  <div class="card">
-   <h3>Ostende</h3>
+  <div class="card city-card-photo">
+    <img class="city-photo" src="https://upload.wikimedia.org/wikipedia/commons/8/87/Oostende_Albert_I-Promenade_R03.jpg" alt="Promenade maritime à Ostende" loading="lazy">
+    <h3>Ostende</h3>
    <p>Notre base maritime, entre promenade, musées et atmosphère de station balnéaire.</p>
    <ul class="clean">
     <li>Mercator et navire Amandine</li><li>Maison James Ensor</li>
@@ -627,8 +713,9 @@ tr:last-child td{border-bottom:0}
    </ul>
    <a class="btn secondary" href="https://www.google.com/maps/search/visites+touristiques+Oostende/" target="_blank" rel="noopener">Explorer Ostende ↗</a>
   </div>
-  <div class="card">
-   <h3>Gand</h3>
+  <div class="card city-card-photo">
+    <img class="city-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Graslei_Ghent.jpg/1280px-Graslei_Ghent.jpg" alt="Maisons historiques du Graslei à Gand" loading="lazy">
+    <h3>Gand</h3>
    <p>Une ville vivante, médiévale et créative.</p>
    <ul class="clean">
     <li>Gravensteen, château des Comtes</li><li>Graslei et Korenlei</li>
@@ -637,8 +724,9 @@ tr:last-child td{border-bottom:0}
    </ul>
    <a class="btn secondary" href="https://www.google.com/maps/search/visites+touristiques+Gent/" target="_blank" rel="noopener">Explorer Gand ↗</a>
   </div>
-  <div class="card">
-   <h3>Bruges</h3>
+  <div class="card city-card-photo">
+    <img class="city-photo" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Canal_in_Bruges.jpg/1280px-Canal_in_Bruges.jpg" alt="Canal de Bruges" loading="lazy">
+    <h3>Bruges</h3>
    <p>Canaux, places historiques, façades et ambiance de Noël.</p>
    <ul class="clean">
     <li>Markt et Beffroi</li><li>Burg et basilique du Saint-Sang</li>
@@ -673,6 +761,7 @@ tr:last-child td{border-bottom:0}
  <h2>Les bonnes adresses</h2>
  <p class="lead">Cafés historiques, brasseries et lieux gourmands repérés pendant la préparation. Pour un groupe de 12, appeler ou réserver avant de se déplacer.</p>
  <div class="notice">Les établissements ci-dessous sont des pistes de visite et de restauration, pas des réservations confirmées. Vérifier les horaires de fin d'année, les menus, les prix et la capacité d'accueil.</div>
+<div class="sketch-strip" aria-label="Illustrations gourmandes"><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="9" width="34" height="30" rx="5"/><path d="M18 9v30M29 9v30M7 19h34M7 29h34"/></svg><small>Gaufres</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 18h27l-4 23H15zM14 18l-2-9M21 18l1-11M28 18l2-10M35 18l4-8"/></svg><small>Frites</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="3"/><path d="M19 8v32M29 8v32M8 19h32M8 29h32"/></svg><small>Chocolat</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 18l-8-6 2 12-2 12 8-6M34 18l8-6-2 12 2 12-8-6z"/><rect x="13" y="16" width="22" height="17" rx="7"/></svg><small>Cuberdons</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 23h32c0 11-7 18-16 18S8 34 8 23zM5 23h38M17 16c-3-4 3-5 0-9M25 16c-3-4 3-5 0-9M33 16c-3-4 3-5 0-9"/></svg><small>Plats mijotés</small></div></div>
  <div class="grid">
   <div class="card">
    <h3>Bruxelles</h3>
@@ -724,6 +813,7 @@ tr:last-child td{border-bottom:0}
 <section class="page" id="pratique">
  <h2>Informations pratiques</h2>
  <p class="lead">Les repères utiles pour organiser les journées et éviter les mauvaises surprises.</p>
+<div class="sketch-strip" aria-label="Repères pratiques"><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="15" width="30" height="25" rx="4"/><path d="M18 15v-5h12v5M9 23h30M16 23v17M32 23v17"/></svg><small>Bagages</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 29l3-10a4 4 0 014-3h18a5 5 0 014 3l5 10v8H7z"/><path d="M12 27h25M17 16l3-6h10l4 6"/><circle cx="15" cy="36" r="3"/><circle cx="34" cy="36" r="3"/></svg><small>Véhicules</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="11" width="32" height="29" rx="4"/><path d="M8 19h32M16 7v8M32 7v8M16 26h5M27 26h5M16 33h5"/></svg><small>Horaires</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><path d="M16 39c-4-1-6-5-5-9l3-14c.5-2 3-2 3 0l-1 8 3-16c.5-3 4-2 4 1l-1 14 3-12c1-3 4-2 4 1l-2 13 3-7c1-2 4-1 3 2l-4 15c-1 4-6 6-10 5z"/></svg><small>Hiver</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M29 15l-4 12-10 6 4-12zM24 7v4M41 24h-4M24 41v-4M7 24h4"/></svg><small>Orientation</small></div></div>
  <div class="grid">
   <div class="card">
    <h3>Hébergements</h3>
@@ -784,6 +874,7 @@ tr:last-child td{border-bottom:0}
 <section class="page" id="reservations">
  <h2>Réservations familiales</h2>
  <p class="lead">Les réservations confirmées ou à effectuer pour toute la famille.</p>
+<div class="sketch-strip" aria-label="Carnet des réservations"><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 14h34v7a4 4 0 000 8v7H7v-7a4 4 0 000-8z"/><path d="M25 15v3M25 22v3M25 29v3M25 36v1"/></svg><small>Billets</small></div><div class="sketch-item"><span aria-hidden="true">📅</span><small>Dates</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="25" r="16"/><path d="M24 15v11l8 5M18 5h12M24 5v4"/></svg><small>Horaires</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><circle cx="15" cy="17" r="5"/><circle cx="33" cy="17" r="5"/><circle cx="24" cy="12" r="4"/><path d="M5 38c0-7 4-11 10-11s10 4 10 11M23 38c0-7 4-11 10-11s10 4 10 11M17 37c0-8 3-13 7-13s7 5 7 13"/></svg><small>12 voyageurs</small></div></div>
 
  <div class="card">
   <h3>Ajouter une réservation</h3>
@@ -836,6 +927,7 @@ tr:last-child td{border-bottom:0}
 <section class="page" id="budget">
  <h2>Budget et dépenses</h2>
  <p class="lead">Un petit outil pour noter les frais du voyage. Les dépenses et leur répartition sont partagées entre les membres de la famille.</p>
+<div class="sketch-strip" aria-label="Illustrations du budget"><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 6h24v36l-4-3-4 3-4-3-4 3-4-3-4 3z"/><path d="M18 15h12M18 22h12M18 29h8"/></svg><small>Justificatifs</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="12"/><path d="M27 17c-5-3-10 4-3 7s2 9-4 7M24 13v22"/></svg><small>Dépenses</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8v31M15 40h18M10 15h28M24 8l-3 4h6zM13 15l-7 13h14zM35 15l-7 13h14z"/><path d="M6 28c1 5 12 5 14 0M28 28c2 5 13 5 14 0"/></svg><small>Répartition</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 19l9-7 8 5 4-2 8 4 9-4M5 19l11 15 5-4 4 4 4-4 4 2 10-13"/><path d="M14 12l-5-3-5 8M34 19l5-7 5 3"/></svg><small>Équilibre</small></div></div>
  <div class="grid">
   
 <div class="card full">
@@ -952,6 +1044,7 @@ tr:last-child td{border-bottom:0}
 <section class="page" id="checklist">
  <h2>La préparation du voyage</h2>
  <p class="lead">Cochez les tâches au fur et à mesure. Les coches sont partagées avec les membres de la famille.</p>
+<div class="sketch-strip" aria-label="Préparatifs du voyage"><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="15" width="30" height="25" rx="4"/><path d="M18 15v-5h12v5M9 23h30M16 23v17M32 23v17"/></svg><small>Valises</small></div><div class="sketch-item"><span aria-hidden="true">🧥</span><small>Vêtements chauds</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 16h9l3-5h11l3 5h9v25H7z"/><circle cx="24" cy="28" r="8"/><circle cx="24" cy="28" r="4"/><path d="M35 21h3"/></svg><small>Souvenirs</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12l12-5 12 5 12-5v29l-12 5-12-5-12 5zM18 7v29M30 12v29"/><path d="M23 21c0-4 6-4 6 0 0 3-3 6-3 6s-3-3-3-6z"/></svg><small>Carnet</small></div><div class="sketch-item"><svg class="sketch-svg" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 34L31 8l8 7-21 26-10 2zM27 13l8 7M10 34l8 7M7 43l3-9"/></svg><small>À noter</small></div></div>
  <div class="grid">
   <div class="card">
    <h3>Avant le départ</h3>
