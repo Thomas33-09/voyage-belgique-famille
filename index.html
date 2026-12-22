@@ -651,7 +651,14 @@ footer a{color:#f0d39f}
     </div>
   </div>
 
-  <p><strong>Famille ayant payé :</strong> <span id="expensePayerFamily">Chargement...</span></p>
+  <label for="expensePayer">Personne ayant réellement payé</label>
+<select id="expensePayer">
+  <option value="">Chargement des membres...</option>
+</select>
+
+<p><strong>Famille du payeur :</strong>
+  <span id="expensePayerFamily">En attente de sélection</span>
+</p>
 
   <h4>Familles participant à cette dépense</h4>
   <p class="small">Coche les familles qui doivent partager cette dépense.</p>
@@ -858,6 +865,7 @@ currentFamilyName = data.family_name;
 currentUserRole = data.role;
 
 setupExpenseSplitForm();
+await loadExpensePayers();
 
   authPanel.style.display = "none";
   document.body.classList.remove("auth-locked");
@@ -2152,6 +2160,34 @@ function setupExpenseSplitForm() {
   }
 }
 
+async function loadExpensePayers() {
+  const select = document.getElementById("expensePayer");
+  const familyLabel = document.getElementById("expensePayerFamily");
+
+  const { data: members, error } = await supabaseClient
+    .from("family_members")
+    .select("user_id, display_name, family_name")
+    .order("display_name");
+
+  if (error) {
+    select.innerHTML = '<option value="">Erreur de chargement</option>';
+    return;
+  }
+
+  select.innerHTML = '<option value="">Choisir le payeur</option>' +
+    (members || []).map(member => `
+      <option value="${member.user_id}"
+        data-family="${escapeHtml(member.family_name || "")}">
+        ${escapeHtml(member.display_name)}
+      </option>
+    `).join("");
+
+  select.addEventListener("change", () => {
+    const option = select.selectedOptions[0];
+    familyLabel.textContent = option?.dataset.family || "Famille non renseignée";
+  });
+}
+
 async function addExpense() {
   const name = document.getElementById("expenseName").value.trim();
   const amount = Number(document.getElementById("expenseAmount").value);
@@ -2160,6 +2196,14 @@ async function addExpense() {
   const category = document.getElementById("expenseCategory").value;
   const notes = document.getElementById("expenseWho").value.trim();
   const splitMode = document.getElementById("expenseSplitMode").value;
+  const payerSelect = document.getElementById("expensePayer");
+  const payerId = payerSelect.value;
+  const payerFamily = payerSelect.selectedOptions[0]?.dataset.family;
+
+  if (!payerId || !payerFamily) {
+    alert("Sélectionne une personne ayant payé.");
+    return;
+}
 
   if (!name || !amount || amount <= 0 || !date || !city) {
     alert("Complète la dépense, le montant, la date et la ville.");
@@ -2260,9 +2304,9 @@ async function addExpense() {
       notes,
       expense_date: date,
       city,
-      family_name: currentFamilyName,
+      family_name: payerFamily,
       split_mode: splitMode,
-      paid_by: userData.user.id,
+      paid_by: payerId,
       created_by: userData.user.id
     })
     .select()
