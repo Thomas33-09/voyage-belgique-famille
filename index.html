@@ -1907,7 +1907,6 @@ async function removeItineraryItem(id) {
   await loadItineraryItems();
 }
 
-
 async function loadExpenses() {
   const { data, error } = await supabaseClient
     .from("expenses")
@@ -1919,11 +1918,25 @@ async function loadExpenses() {
     return;
   }
 
+  const { data: members, error: membersError } = await supabaseClient
+    .from("family_members")
+    .select("user_id, display_name");
+
+  if (membersError) {
+    console.error("Erreur chargement des membres :", membersError);
+  }
+
+  const memberNames = {};
+  (members || []).forEach(member => {
+    memberNames[member.user_id] = member.display_name;
+  });
+
   expenses = (data || []).map(e => ({
     id: e.id,
     name: e.description,
     amount: Number(e.amount),
-    who: e.notes || "",
+    who: memberNames[e.paid_by] || "Membre inconnu",
+    notes: e.notes || "",
     category: e.category || "",
     date: e.expense_date || "",
     city: e.city || "",
@@ -2193,8 +2206,9 @@ function renderExpenses() {
           <br><small>${escapeHtml(e.city || "")}</small>
         </td>
         <td>
-          ${escapeHtml(e.who || "—")}
-          <br><small>Famille : ${escapeHtml(e.familyName || "—")}</small>
+  <strong>Payé par : ${escapeHtml(e.who || "—")}</strong>
+  <br><small>Famille : ${escapeHtml(e.familyName || "—")}</small>
+  ${e.notes ? `<br><small>${escapeHtml(e.notes)}</small>` : ""}
         </td>
         <td>${euro(e.amount)}</td>
         <td>
