@@ -2174,13 +2174,12 @@ async function removeExpense(id) {
 }
 
 
+
 function renderExpenses() {
   const rows = document.getElementById("expenseRows");
   const total = expenses.reduce((s, e) => s + e.amount, 0);
 
   document.getElementById("totalAmount").textContent = euro(total);
-  document.getElementById("perPerson").textContent =
-    "Répartition entre les 4 familles";
 
   rows.innerHTML = expenses.length
     ? expenses.map(e =>
