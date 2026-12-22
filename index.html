@@ -223,6 +223,146 @@ footer{background:#263f57;font-family:system-ui,-apple-system,Segoe UI,sans-seri
     border-radius: 8px;
   }
 </style>
+<style>
+
+/* ===== Refonte éditoriale des onglets intérieurs ===== */
+:root{
+  --navy:#263f57; --blue:#55758b; --sand:#c5a36d; --paper:#fbf9f5;
+  --soft-blue:#edf2f4; --soft-sand:#f4eee3; --deep-ink:#263746;
+}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:
+  radial-gradient(ellipse at 12% 0%,rgba(197,163,109,.10),transparent 34%),
+  #f3eee5;color:var(--deep-ink)}
+main{padding-top:8px}
+section.page{animation:pageFade .32s ease both}
+@keyframes pageFade{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+section.page:not(#accueil)>h2{
+  position:relative;padding:0 0 16px;margin:0 0 10px;
+  border-bottom:1px solid #dcd2c3;letter-spacing:-.025em
+}
+section.page:not(#accueil)>h2:after{
+  content:"";position:absolute;left:0;bottom:-2px;width:76px;height:3px;
+  border-radius:3px;background:var(--sand)
+}
+section.page:not(#accueil)>.lead{font-size:1rem;line-height:1.75;margin:12px 0 25px;max-width:780px}
+.grid{gap:19px}
+.card{
+  position:relative;overflow:hidden;background:rgba(255,255,255,.94);
+  border:1px solid #e5ddd0;border-radius:19px;
+  box-shadow:0 9px 26px rgba(38,63,87,.055);
+  padding:clamp(18px,2.2vw,25px);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease
+}
+.card:before{
+  content:"";position:absolute;left:0;top:0;width:100%;height:3px;
+  background:linear-gradient(90deg,var(--sand),rgba(197,163,109,0))
+}
+.card h3{font:600 1.18rem/1.3 Georgia,serif;letter-spacing:.005em;margin-bottom:10px}
+.card h4{font-size:.98rem;color:#3f5b70;margin:20px 0 9px}
+.card p{line-height:1.7}
+.card .lead{font-size:.94rem}
+.card.full{grid-column:1/-1}
+.notice{border-radius:12px;padding:15px 17px;line-height:1.65}
+.tag{font-family:system-ui,-apple-system,sans-serif;letter-spacing:.015em}
+.btn{box-shadow:0 3px 9px rgba(38,63,87,.10);transition:transform .15s ease,filter .15s ease}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+input:not([type=checkbox]),textarea,select{
+  border:1px solid #d9dfe0;border-radius:10px;background:#fff;
+  padding:11px 13px;transition:border-color .15s,box-shadow .15s
+}
+input:not([type=checkbox]):focus,textarea:focus,select:focus{
+  outline:none;border-color:#7892a3;box-shadow:0 0 0 3px rgba(85,117,139,.13)
+}
+label{color:#405363}
+table{border-collapse:separate;border-spacing:0;font-size:.91rem}
+th{font-family:system-ui,-apple-system,sans-serif;font-size:.78rem;
+  text-transform:uppercase;letter-spacing:.055em;color:#526b7d;background:#f0eee8}
+th:first-child{border-radius:9px 0 0 0} th:last-child{border-radius:0 9px 0 0}
+td{background:#fff;line-height:1.55}
+tr:last-child td{border-bottom:0}
+.tablewrap{border:1px solid #e8e1d6;border-radius:12px;overflow-x:auto}
+.tablewrap table{min-width:560px}
+.item{padding:15px 0;border-bottom:1px solid #eee8df}
+.item strong{font:600 1.03rem Georgia,serif;color:#304e65}
+.item p{margin:5px 0 7px;font-size:.92rem}
+.item a,.maplink{font-size:.88rem;text-decoration:none;border-bottom:1px solid #c9b48f}
+.item a:hover,.maplink:hover{color:#9a7746}
+.day{
+  margin:0 0 4px 8px;padding:2px 0 25px 24px;
+  border-left:2px solid #dfcfb3
+}
+.day:before{left:-7px;top:7px;width:12px;height:12px;background:#b89562;
+  box-shadow:0 0 0 4px #f4eee3}
+.daytime{font:700 .72rem system-ui,-apple-system,sans-serif;
+  color:#9b7b4e;letter-spacing:.12em;margin-bottom:7px}
+.day h3{font-size:1.28rem;margin:0 0 9px}
+.day ul{padding-left:20px}
+.day li{padding-left:3px;margin:8px 0;line-height:1.6}
+.day .notice{margin-top:14px}
+#programme>.card.full:first-of-type{padding:26px 28px}
+#villes .card{min-height:290px;display:flex;flex-direction:column;align-items:flex-start}
+#villes .card h3{font-size:1.45rem}
+#villes .card ul{flex:1;padding-left:19px}
+#villes .card li{font-size:.91rem;line-height:1.5;margin:7px 0}
+#villes .card:nth-child(1),#villes .card:nth-child(4){background:linear-gradient(160deg,#fff,#f7f2e9)}
+#villes .card:nth-child(2),#villes .card:nth-child(3){background:linear-gradient(160deg,#fff,#f0f4f5)}
+#adresses .card h3{padding-bottom:10px;border-bottom:1px solid #e8dfd1}
+#adresses .card .item:last-child{border-bottom:0}
+#adresses .card.full{background:#fdfbf7}
+#adresses .card.full .grid{gap:8px 18px}
+#adresses .card.full .item{padding:12px 8px}
+#pratique .card{min-height:190px}
+#pratique .card h3{display:flex;align-items:center;gap:9px}
+#pratique .card h3:before{content:"";width:8px;height:8px;flex:0 0 8px;
+  border-radius:50%;background:var(--sand);box-shadow:0 0 0 4px #f3eee5}
+#pratique .card.full{min-height:0}
+#pratique .card.full li{padding:7px 0;border-bottom:1px solid #eee8df}
+#reservations>.card{margin-bottom:18px}
+#reservations .card h3{font-size:1.3rem}
+#reservations .actions{margin-top:18px}
+#reservationRows{margin-top:8px}
+#budget .card{min-width:0}
+#budget>.grid>.card:nth-child(2){background:linear-gradient(145deg,#fff,#f4eee3)}
+#budget>.grid>.card:nth-child(2) .stat{font-size:2.55rem}
+#budget #familyAccounting,#budget #familySettlements{font-size:.93rem;line-height:1.7}
+#budget #familySettlements{padding:12px;background:#f7f4ed;border-radius:12px}
+#budget .card.full h3{margin-bottom:14px}
+#budget .expense-family{accent-color:#45647b}
+#checklist .check{
+  align-items:flex-start;gap:12px;padding:11px 3px;
+  border-bottom:1px solid #eee8df;line-height:1.55;font-weight:450
+}
+#checklist .check input{width:18px;height:18px;flex:0 0 18px;
+  accent-color:#45647b;margin:3px 0 0}
+#checklist .card.full textarea{min-height:150px;line-height:1.65}
+#familyJournal{background:linear-gradient(145deg,#fff,#faf7f0)}
+#familyJournal .reservation-grid{margin-top:12px}
+#journalRows{margin-top:14px}
+#journalRows .card,#journalRows>div{
+  border-radius:13px
+}
+#authPanel{border:1px solid #e7dfd2}
+#authPanel h2{font-family:Georgia,serif}
+@media(hover:hover){
+  .card:hover{border-color:#d8c8ad;box-shadow:0 14px 32px rgba(38,63,87,.09)}
+}
+@media(max-width:720px){
+  main{margin:20px auto;padding-left:13px;padding-right:13px}
+  .grid{gap:13px}
+  .card,.card.third{grid-column:1/-1;padding:18px}
+  #villes .card{min-height:0}
+  #programme>.card.full:first-of-type{padding:20px 17px}
+  .day{padding-left:19px;margin-left:4px}
+  .formrow{grid-template-columns:1fr}
+  .tablewrap{margin-left:-2px;margin-right:-2px}
+  #budget .card{overflow-wrap:anywhere}
+  #checklist .card{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+
+</style>
 </head>
 <body class="auth-locked">
 <div id="authPanel">
